@@ -1,0 +1,4 @@
+# pnpm 11 的构建脚本许可配置（不影响 npm 使用）。
+# hexo-util 的 postinstall 只生成代码高亮的别名表，因此允许它执行。
+allowBuilds:
+  hexo-util: true
