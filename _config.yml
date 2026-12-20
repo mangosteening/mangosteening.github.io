@@ -1,0 +1,95 @@
+# Hexo 配置
+# 官方文档：https://hexo.io/zh-cn/docs/configuration
+
+# 网站
+title: 山竹小站
+subtitle: 循此苦旅，终抵繁星 Per aspera ad astra
+description: 一个用 Hexo 与 Markdown 搭建的个人博客：记录生活灵感，也收藏那些值得反复回看的瞬间。
+keywords: Hexo, 个人博客, 静态网站, Markdown
+author: mangosteen
+language: zh-CN
+timezone: Asia/Shanghai
+
+# 网址
+# 部署后请把 url 改为你的正式网址，例如 https://你的用户名.github.io/
+url: https://mangosteening.github.io/
+permalink: :year/:month/:day/:title/
+permalink_defaults:
+pretty_urls:
+  trailing_index: true
+  trailing_html: true
+
+# 目录
+source_dir: source
+public_dir: public
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+code_dir: downloads/code
+i18n_dir: :lang
+skip_render:
+
+# 写作
+new_post_name: :title.md
+default_layout: post
+titlecase: false
+external_link:
+  enable: true
+  field: site
+  exclude: ''
+filename_case: 0
+render_drafts: false
+post_asset_folder: false
+relative_link: false
+future: true
+
+# 代码高亮
+syntax_highlighter: highlight.js
+highlight:
+  line_number: false
+  auto_detect: false
+  tab_replace: ''
+  wrap: true
+  hljs: false
+prismjs:
+  preprocess: false
+  line_number: true
+  tab_replace: ''
+
+# 首页
+index_generator:
+  path: ''
+  per_page: 10
+  order_by: -date
+
+# 分类与标签
+default_category: uncategorized
+category_map:
+tag_map:
+
+# 页面元信息
+meta_generator: true
+
+# 日期格式
+date_format: YYYY-MM-DD
+time_format: HH:mm:ss
+updated_option: 'date'
+
+# 分页
+per_page: 10
+pagination_dir: page
+
+# 包含与排除
+include:
+exclude:
+ignore:
+
+# 主题
+theme: oblique
+
+
+deploy:
+  type: git
+  repo: https://github.com/mangosteening/mangosteening.github.io.git
+  branch: main
+

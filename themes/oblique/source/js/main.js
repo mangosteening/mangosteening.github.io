@@ -1,0 +1,188 @@
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var rails = [];
+
+  function matrixOf(el) {
+    var value = window.getComputedStyle(el).transform;
+    if (!value || value === 'none') return { a: 1, b: 0 };
+    var matrix = new DOMMatrixReadOnly(value);
+    return { a: matrix.a, b: matrix.b };
+  }
+
+  function setupRail(rail) {
+    var viewport = rail.querySelector('[data-rail-viewport]');
+    var track = rail.querySelector('[data-rail-track]');
+    if (!viewport || !track) return;
+
+    var cards = Array.prototype.slice.call(track.querySelectorAll('.post-card'));
+    if (!cards.length) return;
+
+    var prev = rail.querySelector('[data-rail-prev]');
+    var next = rail.querySelector('[data-rail-next]');
+    var drag = null;
+    var suppressClick = false;
+    var offset = 0;
+    var minOffset = 0;
+    var maxOffset = 0;
+
+    function stepSize() {
+      var styles = window.getComputedStyle(track);
+      var gap = parseFloat(styles.columnGap || styles.gap) || 0;
+      return cards[0].offsetWidth + gap;
+    }
+
+    function syncButtons() {
+      if (prev) prev.disabled = offset <= minOffset + 0.5;
+      if (next) next.disabled = offset >= maxOffset - 0.5;
+    }
+
+    function setOffset(value, animate) {
+      if (!isFinite(value)) value = 0;
+      value = Math.max(minOffset, Math.min(maxOffset, value));
+      offset = value;
+
+      var shouldAnimate = !!animate && !reduceMotion.matches;
+      track.style.transition = shouldAnimate ? 'transform 0.62s cubic-bezier(0.22, 0.75, 0.2, 1)' : 'none';
+      track.style.transform = Math.abs(offset) < 0.01 ? '' : 'translateX(' + (-offset).toFixed(2) + 'px)';
+      syncButtons();
+    }
+
+    function recalc() {
+      var previous = offset;
+      var step = stepSize();
+      var span = (cards.length - 1) * step;
+
+      // 每一步都整张对齐到主要展示位。
+      // 上轨从第 1 张开始可向后走两张；下轨初始的第 2 张在展示位，
+      // 所以保留向回走一步的空间，让第 1 张也能到展示位。
+      if (cards.length > 1 && rail.classList.contains('rail--bottom')) {
+        minOffset = -step;
+        maxOffset = span - step;
+      } else {
+        minOffset = 0;
+        maxOffset = span;
+      }
+
+      setOffset(Math.max(minOffset, Math.min(maxOffset, previous)), false);
+    }
+
+    function move(direction) {
+      setOffset(offset + direction * stepSize(), true);
+    }
+
+    if (prev) prev.addEventListener('click', function () { move(-1); });
+    if (next) next.addEventListener('click', function () { move(1); });
+
+    viewport.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        move(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        move(-1);
+      }
+    });
+
+    // 把屏幕上的拖动投影到轨道的局部横轴：拖动方向与斜线平行。
+    viewport.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      var matrix = matrixOf(rail);
+      drag = {
+        pointerId: event.pointerId,
+        pointerType: event.pointerType,
+        startX: event.clientX,
+        startY: event.clientY,
+        startOffset: offset,
+        ax: matrix.a,
+        ay: matrix.b,
+        moved: false
+      };
+    });
+
+    viewport.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+
+      var dx = event.clientX - drag.startX;
+      var dy = event.clientY - drag.startY;
+
+      if (!drag.moved) {
+        if (Math.sqrt(dx * dx + dy * dy) <= 6) return;
+        // 触屏上竖向滑动留给页面滚动，横向滑动才由轨道接管。
+        if (drag.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) return;
+
+        drag.moved = true;
+        viewport.classList.add('is-dragging');
+        try { viewport.setPointerCapture(drag.pointerId); } catch (error) {}
+      }
+
+      var along = dx * drag.ax + dy * drag.ay;
+      setOffset(drag.startOffset - along, false);
+
+      if (event.cancelable) event.preventDefault();
+    });
+
+    function endDrag(event) {
+      if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+
+      if (drag.moved) {
+        suppressClick = true;
+        viewport.classList.remove('is-dragging');
+        try { viewport.releasePointerCapture(drag.pointerId); } catch (error) {}
+
+        // 松手后吸附到最近的一张卡片位置。
+        var step = stepSize();
+        var target = Math.round(offset / step) * step;
+        setOffset(target, true);
+        window.setTimeout(function () { suppressClick = false; }, 80);
+      }
+      drag = null;
+    }
+
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('click', function (event) {
+      if (suppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+      }
+    }, true);
+    viewport.addEventListener('dragstart', function (event) { event.preventDefault(); });
+
+    // 触控板双指横滑、Shift + 滚轮，或普通鼠标的横向滚轮。
+    var wheelTimer = 0;
+    viewport.addEventListener('wheel', function (event) {
+      var delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+        ? event.deltaX
+        : (event.shiftKey ? event.deltaY : 0);
+      if (!delta) return;
+
+      event.preventDefault();
+      if (event.deltaMode === 1) delta *= 16;
+      setOffset(offset + delta, false);
+
+      window.clearTimeout(wheelTimer);
+      wheelTimer = window.setTimeout(function () {
+        var step = stepSize();
+        setOffset(Math.round(offset / step) * step, true);
+      }, 140);
+    }, { passive: false });
+
+    rails.push(recalc);
+    recalc();
+    requestAnimationFrame(recalc);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(recalc);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rail]'), setupRail);
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      rails.forEach(function (recalc) { recalc(); });
+    }, 160);
+  });
+}());

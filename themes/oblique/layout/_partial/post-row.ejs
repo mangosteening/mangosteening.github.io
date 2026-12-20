@@ -1,0 +1,20 @@
+<%
+  var cats = post.categories && post.categories.length ? post.categories.toArray() : [];
+  var excerptText = strip_html(post.excerpt || post.content).replace(/\s+/g, ' ').trim();
+  var no = (index < 10 ? '0' : '') + index;
+%>
+<a class="post-row" href="<%- url_for(post.path) %>">
+  <span class="post-row__no" aria-hidden="true"><%= no %></span>
+  <div class="post-row__body">
+    <div class="post-row__meta">
+      <time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time>
+      <% cats.forEach(function (category) { %>
+        <span aria-hidden="true">·</span>
+        <span><%= category.name %></span>
+      <% }); %>
+    </div>
+    <h2 class="post-row__title"><%= post.title %></h2>
+    <p class="post-row__excerpt"><%= excerptText.slice(0, 112) %>…</p>
+  </div>
+  <span class="post-row__arrow" aria-hidden="true">↗</span>
+</a>

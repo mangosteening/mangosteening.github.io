@@ -1,0 +1,17 @@
+<div class="listing">
+  <header class="listing-header listing-header--taxonomy">
+    <p class="listing-kicker">TAG / 标签</p>
+    <h1 class="listing-title"><span class="listing-symbol">#</span><%= page.tag %></h1>
+    <p class="listing-description">这个标签下共有 <%= page.posts.length %> 篇文章。</p>
+  </header>
+
+  <section class="post-rows" aria-label="标签文章列表">
+    <% var rowIndex = 0; page.posts.each(function (post) { rowIndex += 1; %>
+      <%- partial('_partial/post-row', { post: post, index: rowIndex }) %>
+    <% }); %>
+  </section>
+
+  <p class="listing-back">
+    <a class="back-link" href="<%- url_for('/archives/') %>"><span aria-hidden="true">←</span> 查看所有篇章</a>
+  </p>
+</div>

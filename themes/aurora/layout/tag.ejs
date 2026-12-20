@@ -1,0 +1,25 @@
+<header class="page-header">
+  <p class="eyebrow">Tag</p>
+  <h1># <%= page.tag %></h1>
+  <p class="page-description">这个标签下共有 <%= page.posts.length %> 篇文章。</p>
+</header>
+
+<section class="post-list" aria-label="标签文章列表">
+  <% page.posts.each(function (post) { %>
+    <a class="post-list-item" href="<%- url_for(post.path) %>">
+      <div class="list-meta">
+        <time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+        <% post.categories.each(function (category) { %>
+          <span aria-hidden="true">·</span>
+          <span><%= category.name %></span>
+        <% }); %>
+      </div>
+      <h2><%= post.title %></h2>
+      <p><%= strip_html(post.excerpt || post.content).replace(/\s+/g, ' ').trim().slice(0, 100) %>…</p>
+    </a>
+  <% }); %>
+</section>
+
+<div class="taxonomy-footer">
+  <a class="text-link" href="<%- url_for('/archives/') %>"><span aria-hidden="true">←</span> 查看全部文章</a>
+</div>

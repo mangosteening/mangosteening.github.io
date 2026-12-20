@@ -1,0 +1,32 @@
+{
+  "name": "hexo-example-oblique",
+  "version": "1.0.0",
+  "private": true,
+  "description": "一个可直接运行的 Hexo 示例博客，使用带旋转环字与斜线滑轨的 Oblique 主题。",
+  "scripts": {
+    "build": "hexo generate",
+    "clean": "hexo clean",
+    "deploy": "hexo deploy",
+    "server": "hexo server",
+    "new": "hexo new post",
+    "new:page": "hexo new page",
+    "new:draft": "hexo new draft",
+    "publish": "hexo publish"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "hexo": {
+    "version": "8.1.2"
+  },
+  "dependencies": {
+    "hexo": "^8.1.2",
+    "hexo-generator-archive": "^2.0.0",
+    "hexo-generator-category": "^2.0.0",
+    "hexo-generator-index": "^4.0.0",
+    "hexo-generator-tag": "^2.0.0",
+    "hexo-renderer-ejs": "^2.0.0",
+    "hexo-renderer-marked": "^7.0.1",
+    "hexo-server": "^3.0.0"
+  }
+}

@@ -1,0 +1,36 @@
+<%
+  var posts = site.posts.sort('date', -1).toArray();
+  var groups = [];
+  posts.forEach(function (post) {
+    var year = date(post.date, 'YYYY');
+    var group = groups[groups.length - 1];
+    if (!group || group.year !== year) {
+      group = { year: year, posts: [] };
+      groups.push(group);
+    }
+    group.posts.push(post);
+  });
+%>
+<header class="page-header">
+  <p class="eyebrow">Archive</p>
+  <h1>文章归档</h1>
+  <p class="page-description">共 <%= posts.length %> 篇文章，按时间倒序排列。</p>
+</header>
+
+<section class="archive" aria-label="文章归档列表">
+  <% groups.forEach(function (group) { %>
+    <div class="archive-year">
+      <h2><%= group.year %> <span><%= group.posts.length %> 篇</span></h2>
+      <ul>
+        <% group.posts.forEach(function (post) { %>
+          <li>
+            <a href="<%- url_for(post.path) %>">
+              <time class="archive-date" datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'MM-DD') %></time>
+              <span class="archive-title"><%= post.title %></span>
+            </a>
+          </li>
+        <% }); %>
+      </ul>
+    </div>
+  <% }); %>
+</section>

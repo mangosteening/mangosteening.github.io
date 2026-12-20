@@ -1,0 +1,109 @@
+<%
+  var allPosts = site.posts.sort('date', -1).toArray();
+  var perRail = Math.max(1, Number(theme.posts_per_rail) || 3);
+  var topPosts = allPosts.slice(0, perRail);
+  var bottomPosts = allPosts.slice(perRail, perRail * 2);
+
+  var outerRepeat = Math.max(1, Number(theme.ring_outer_repeat) || 2);
+  var innerRepeat = Math.max(1, Number(theme.ring_inner_repeat) || 3);
+  var outerPhrase = (config.title || '') + ' ✦ ' + (theme.ring_outer_note || 'A SMALL ATLAS OF WORDS & LIGHT') + ' ✦ ';
+  var innerPhrase = (config.subtitle || config.description || '') + ' · ';
+  function repeatText(phrase, count) {
+    var text = '';
+    for (var i = 0; i < count; i += 1) text += phrase;
+    return text;
+  }
+  var outerText = repeatText(outerPhrase, outerRepeat);
+  var innerText = repeatText(innerPhrase, innerRepeat);
+  var rails = [
+    {
+      key: 'top',
+      no: '01',
+      posts: topPosts,
+      label: theme.rail_top_label || 'SIDE A — 光面',
+      title: theme.rail_top_title || '新近篇章'
+    },
+    {
+      key: 'bottom',
+      no: '02',
+      posts: bottomPosts,
+      label: theme.rail_bottom_label || 'SIDE B — 影面',
+      title: theme.rail_bottom_title || '漫游旧章'
+    }
+  ];
+%>
+<section class="home-stage" aria-labelledby="home-title">
+  <div class="visually-hidden">
+    <h1 id="home-title"><%= config.title %></h1>
+    <p><%= config.subtitle %></p>
+  </div>
+
+  <div class="axis" aria-hidden="true">
+    <span class="axis__label axis__label--start"><%= theme.axis_label_start || 'THE OBLIQUE LINE' %></span>
+    <span class="axis__label axis__label--end"><%= theme.axis_label_end || 'N 28° E' %></span>
+  </div>
+
+  <div class="orbit" aria-hidden="true">
+    <span class="orbit__halo" aria-hidden="true"></span>
+    <div class="orbit__ring orbit__ring--outer" aria-hidden="true">
+      <svg viewBox="0 0 600 600" focusable="false">
+        <defs>
+          <path id="orbit-outer-path" d="M 300,38 A 262,262 0 1 1 300,562 A 262,262 0 1 1 300,38"/>
+        </defs>
+        <text class="orbit__type orbit__type--outer">
+          <textPath href="#orbit-outer-path" startOffset="0" textLength="1646" lengthAdjust="spacing"><%= outerText %></textPath>
+        </text>
+      </svg>
+    </div>
+    <div class="orbit__ring orbit__ring--inner" aria-hidden="true">
+      <svg viewBox="0 0 600 600" focusable="false">
+        <defs>
+          <path id="orbit-inner-path" d="M 300,98 A 202,202 0 1 1 300,502 A 202,202 0 1 1 300,98"/>
+        </defs>
+        <text class="orbit__type orbit__type--inner">
+          <textPath href="#orbit-inner-path" startOffset="0" textLength="1269" lengthAdjust="spacing"><%= innerText %></textPath>
+        </text>
+      </svg>
+    </div>
+    <span class="orbit__pivot" aria-hidden="true">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3v34M6.3 11.5l27.4 17M6.3 28.5l27.4-17M3 20h34" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="2.8" fill="currentColor"/>
+      </svg>
+    </span>
+  </div>
+
+  <% rails.forEach(function (rail, railIndex) { %>
+    <section class="rail rail--<%= rail.key %>" data-rail aria-labelledby="rail-title-<%= rail.key %>">
+      <div class="rail__head">
+        <div class="rail__heading">
+          <span class="rail__no" aria-hidden="true"><%= rail.no %></span>
+          <h2 class="rail__title" id="rail-title-<%= rail.key %>">
+            <span class="rail__label"><%= rail.label %></span>
+            <span class="rail__name"><%= rail.title %></span>
+          </h2>
+        </div>
+        <div class="rail__controls" role="group" aria-label="<%= rail.title %> 翻页">
+          <button class="rail__button" type="button" data-rail-prev aria-controls="rail-track-<%= rail.key %>" aria-label="上一批<%= rail.title %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <button class="rail__button" type="button" data-rail-next aria-controls="rail-track-<%= rail.key %>" aria-label="下一批<%= rail.title %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <% if (rail.posts.length) { %>
+        <div class="rail__viewport" data-rail-viewport tabindex="0" role="group" aria-label="<%= rail.title %>：可左右拖动或使用方向键滑动全部文章卡片">
+          <div class="rail__track" data-rail-track id="rail-track-<%= rail.key %>">
+            <% rail.posts.forEach(function (post, postIndex) { %>
+              <%- partial('_partial/post-card', { post: post, index: postIndex + 1, tone: (postIndex + railIndex) % 3 }) %>
+            <% }); %>
+          </div>
+        </div>
+      <% } else { %>
+        <p class="rail__empty">这里的篇章还在路上。</p>
+      <% } %>
+    </section>
+  <% }); %>
+</section>

@@ -1,0 +1,49 @@
+<article class="entry">
+  <header class="entry-header">
+    <p class="entry-kicker">JOURNAL / <%= date(page.date, 'YYYY') %></p>
+    <h1 class="entry-title"><%= page.title %></h1>
+    <% if (page.description) { %>
+      <p class="entry-lead"><%= page.description %></p>
+    <% } %>
+    <div class="entry-meta">
+      <time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY.MM.DD') %></time>
+      <% page.categories.each(function (category) { %>
+        <a class="category" href="<%- url_for(category.path) %>"><%= category.name %></a>
+      <% }); %>
+      <span>约 <%= Math.max(1, Math.ceil(strip_html(page.content || '').replace(/\s+/g, '').length / 320)) %> 分钟阅读</span>
+    </div>
+    <% if (page.tags && page.tags.length) { %>
+      <div class="entry-tags" aria-label="标签">
+        <% page.tags.each(function (tag) { %>
+          <a href="<%- url_for(tag.path) %>">#<%= tag.name %></a>
+        <% }); %>
+      </div>
+    <% } %>
+  </header>
+
+  <div class="entry-content">
+    <%- page.content %>
+  </div>
+
+  <footer class="entry-footer">
+    <a class="back-link" href="<%- url_for('/archives/') %>"><span aria-hidden="true">←</span> 回到所有篇章</a>
+    <span class="entry-end" aria-hidden="true">END / <%= date(page.date, 'YYYY') %></span>
+  </footer>
+</article>
+
+<% if (page.prev || page.next) { %>
+  <nav class="post-nav" aria-label="相邻文章">
+    <% if (page.prev) { %>
+      <a class="post-nav__link post-nav__link--prev" href="<%- url_for(page.prev.path) %>">
+        <span class="post-nav__kicker"><span aria-hidden="true">←</span> PREVIOUS / 上一篇</span>
+        <strong class="post-nav__title"><%= page.prev.title %></strong>
+      </a>
+    <% } %>
+    <% if (page.next) { %>
+      <a class="post-nav__link post-nav__link--next" href="<%- url_for(page.next.path) %>">
+        <span class="post-nav__kicker">NEXT / 下一篇 <span aria-hidden="true">→</span></span>
+        <strong class="post-nav__title"><%= page.next.title %></strong>
+      </a>
+    <% } %>
+  </nav>
+<% } %>

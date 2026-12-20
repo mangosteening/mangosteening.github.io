@@ -1,0 +1,45 @@
+<%
+  var posts = site.posts.sort('date', -1).toArray();
+  var groups = [];
+  posts.forEach(function (post) {
+    var year = date(post.date, 'YYYY');
+    var group = groups[groups.length - 1];
+    if (!group || group.year !== year) {
+      group = { year: year, posts: [] };
+      groups.push(group);
+    }
+    group.posts.push(post);
+  });
+  var archiveIndex = 0;
+%>
+<div class="listing">
+  <header class="listing-header">
+    <p class="listing-kicker">THE INDEX / 全部篇章</p>
+    <h1 class="listing-title">文章归档</h1>
+    <p class="listing-description">共 <%= posts.length %> 篇文章，按时间倒序排列。</p>
+  </header>
+
+  <section class="archive" aria-label="文章归档列表">
+    <% groups.forEach(function (group) { %>
+      <section class="archive-year" aria-label="<%= group.year %> 年">
+        <div class="archive-year__head">
+          <h2 class="archive-year__year"><%= group.year %></h2>
+          <span class="archive-year__count"><%= group.posts.length %> ENTRIES / 篇</span>
+        </div>
+        <ol class="archive-list">
+          <% group.posts.forEach(function (post) { archiveIndex += 1; var cats = post.categories && post.categories.length ? post.categories.toArray() : []; %>
+            <li>
+              <a class="archive-row" href="<%- url_for(post.path) %>">
+                <span class="archive-row__index" aria-hidden="true"><%= (archiveIndex < 10 ? '0' : '') + archiveIndex %></span>
+                <time class="archive-row__date" datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'MM.DD') %></time>
+                <span class="archive-row__title"><%= post.title %></span>
+                <span class="archive-row__category"><%= cats.length ? cats[0].name : '未分类' %></span>
+                <span class="archive-row__arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          <% }); %>
+        </ol>
+      </section>
+    <% }); %>
+  </section>
+</div>

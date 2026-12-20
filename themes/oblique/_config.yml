@@ -1,0 +1,25 @@
+# Oblique / 斜光 主题配置
+# 环字默认读取站点 _config.yml 的 title 和 subtitle，这里只放主题自己的选项。
+
+# 首页两条轨道分别显示的卡片数量：上方取最新的若干篇，下方取紧接着的若干篇。
+posts_per_rail: 3
+
+# 外层 / 内层环字重复次数。修改站名或副标题后，如果环上出现空隙，可适当调大。
+ring_outer_repeat: 2
+ring_inner_repeat: 3
+
+# 外层环上搭配站名出现的英文短句（站名本身来自站点 title）。
+ring_outer_note: "TOMORROW IS ANOTHER DAY"
+
+# 页眉右上角的期号小字
+folio: "VERSION 1.0"
+
+# 首页两条轨道的标题
+rail_top_label: "SIDE A — 光面"
+rail_top_title: "新近篇章"
+rail_bottom_label: "SIDE B — 影面"
+rail_bottom_title: "漫游旧章"
+
+# 斜线两端的注记
+axis_label_start: "THE OBLIQUE LINE"
+axis_label_end: "N 28° E"

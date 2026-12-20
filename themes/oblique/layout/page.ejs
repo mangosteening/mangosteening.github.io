@@ -1,0 +1,23 @@
+<article class="entry entry--page">
+  <header class="entry-header">
+    <p class="entry-kicker">A NOTE / 独立页面</p>
+    <h1 class="entry-title"><%= page.title %></h1>
+    <% if (page.description) { %>
+      <p class="entry-lead"><%= page.description %></p>
+    <% } %>
+    <% if (page.date) { %>
+      <div class="entry-meta">
+        <time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY.MM.DD') %></time>
+      </div>
+    <% } %>
+  </header>
+
+  <div class="entry-content">
+    <%- page.content %>
+  </div>
+
+  <footer class="entry-footer">
+    <a class="back-link" href="<%- url_for('/') %>"><span aria-hidden="true">←</span> 回到首页</a>
+    <span class="entry-end" aria-hidden="true">OBLIQUE / 斜光</span>
+  </footer>
+</article>

@@ -1,0 +1,22 @@
+<%
+  var categories = post.categories && post.categories.length ? post.categories.toArray() : [];
+  var categoryName = categories.length ? categories[0].name : '未分类';
+  var plainText = strip_html(post.excerpt || post.content).replace(/\s+/g, ' ').trim();
+  var bodyText = strip_html(post.content || '').replace(/\s+/g, '');
+  var minutes = Math.max(1, Math.ceil(bodyText.length / 320));
+  var no = (index < 10 ? '0' : '') + index;
+%>
+<article class="post-card" data-tone="<%= tone %>">
+  <a class="post-card__link" href="<%- url_for(post.path) %>" aria-label="阅读《<%= post.title %>》">
+    <div class="post-card__top">
+      <span class="post-card__no"><%= no %></span>
+      <span class="post-card__category"><%= categoryName %></span>
+    </div>
+    <h3 class="post-card__title"><%= post.title %></h3>
+    <p class="post-card__excerpt"><%= plainText.slice(0, 92) %>…</p>
+    <div class="post-card__foot">
+      <time class="post-card__date" datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time>
+      <span class="post-card__read"><%= minutes %> 分钟 <span class="post-card__arrow" aria-hidden="true">↗</span></span>
+    </div>
+  </a>
+</article>
