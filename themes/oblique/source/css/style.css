@@ -203,6 +203,7 @@ a {
 }
 
 .is-home .site-header .brand,
+.is-home .site-header .theme-toggle,
 .is-home .site-header .site-nav {
   pointer-events: auto;
 }
@@ -292,6 +293,50 @@ a {
   font-size: 0.59rem;
   letter-spacing: 0.14em;
   white-space: nowrap;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgba(255, 252, 245, 0.2);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--bg);
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-toggle__icon--sun {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-toggle__icon--sun {
+  display: block;
+}
+
+html[data-theme="dark"] .theme-toggle__icon--moon {
+  display: none;
 }
 
 .site-nav {
@@ -1953,5 +1998,156 @@ a {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- 夜间模式：暖墨绿夜色与橙色微光 ---------- */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101712;
+  --ink: #eee7d8;
+  --ink-soft: #b9c2b5;
+  --ink-muted: #85958b;
+  --line: rgba(236, 229, 211, 0.16);
+  --line-strong: rgba(236, 229, 211, 0.4);
+  --accent: #ee7c55;
+  --accent-deep: #f5a17a;
+  --accent-soft: #593525;
+  --jade: #80af9c;
+  --header-bg: rgba(16, 23, 18, 0.82);
+  --axis-ink: rgba(236, 229, 211, 0.65);
+  --glass: rgba(24, 37, 29, 0.6);
+  --glass-border: rgba(236, 229, 211, 0.18);
+  --glass-text: #f3ecdf;
+  --glass-shadow: 0 28px 50px -32px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --glass-shadow-hover: 0 34px 54px -30px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+html[data-theme="dark"] body::selection {
+  color: #101712;
+  background: var(--accent);
+}
+
+html[data-theme="dark"] .ambient__wash--one {
+  background: radial-gradient(circle at 58% 56%, rgba(65, 135, 104, 0.55) 0%, rgba(36, 86, 66, 0.28) 34%, rgba(16, 23, 18, 0) 68%);
+}
+
+html[data-theme="dark"] .ambient__wash--two {
+  background: radial-gradient(circle at 45% 45%, rgba(181, 83, 45, 0.52) 0%, rgba(98, 55, 36, 0.28) 36%, rgba(16, 23, 18, 0) 68%);
+}
+
+html[data-theme="dark"] .ambient__wash--three {
+  background: radial-gradient(circle, rgba(255, 223, 167, 0.16), rgba(255, 223, 167, 0) 68%);
+  opacity: 0.68;
+}
+
+html[data-theme="dark"] .ambient__grain {
+  opacity: 0.14;
+  mix-blend-mode: screen;
+}
+
+html[data-theme="dark"] .orbit__pivot {
+  filter: drop-shadow(0 2px 10px rgba(238, 124, 85, 0.38));
+}
+
+html[data-theme="dark"] .rail__button,
+html[data-theme="dark"] .theme-toggle {
+  background: rgba(236, 229, 211, 0.06);
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+  color: var(--bg);
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+html[data-theme="dark"] .post-card[data-tone="0"] {
+  --tone-a: rgba(176, 94, 63, 0.34);
+  --tone-b: rgba(49, 108, 88, 0.3);
+}
+
+html[data-theme="dark"] .post-card[data-tone="1"] {
+  --tone-a: rgba(42, 104, 84, 0.34);
+  --tone-b: rgba(145, 102, 66, 0.28);
+}
+
+html[data-theme="dark"] .post-card[data-tone="2"] {
+  --tone-a: rgba(137, 83, 56, 0.34);
+  --tone-b: rgba(53, 90, 108, 0.3);
+}
+
+html[data-theme="dark"] .post-card__link:hover {
+  border-color: rgba(236, 229, 211, 0.38);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  html[data-theme="dark"] .post-card__link {
+    background-color: rgba(24, 37, 29, 0.94);
+  }
+}
+
+html[data-theme="dark"] .entry-content blockquote {
+  background: rgba(236, 229, 211, 0.055);
+}
+
+html[data-theme="dark"] .entry-content th {
+  background: rgba(236, 229, 211, 0.055);
+}
+
+html[data-theme="dark"] .entry-content :not(pre) > code {
+  background: rgba(238, 124, 85, 0.1);
+}
+
+html[data-theme="dark"] .entry-content figure.highlight {
+  border-color: rgba(236, 229, 211, 0.12);
+  background: #0c1612;
+  box-shadow: 0 22px 38px -30px rgba(0, 0, 0, 0.75);
+}
+
+html[data-theme="dark"] .archive-row:hover {
+  background: rgba(236, 229, 211, 0.055);
+}
+
+html[data-theme="dark"] .comments {
+  background:
+    radial-gradient(circle at 92% 0%, rgba(238, 124, 85, 0.16), transparent 42%),
+    linear-gradient(140deg, rgba(28, 42, 33, 0.68), rgba(19, 30, 24, 0.48));
+}
+
+html[data-theme="dark"] .uptime {
+  background: linear-gradient(115deg, rgba(36, 52, 42, 0.72), rgba(24, 37, 29, 0.42));
+  box-shadow: 0 12px 26px -24px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .uptime__dot {
+  box-shadow: 0 0 0 3px rgba(238, 124, 85, 0.12);
+}
+
+/* ---------- 主题切换：从按钮向外扩散的圆形揭示 ---------- */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  clip-path: circle(0px at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%));
+  animation: theme-circle-reveal 620ms cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+
+@keyframes theme-circle-reveal {
+  from {
+    clip-path: circle(0px at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%));
+  }
+
+  to {
+    clip-path: circle(var(--theme-reveal-radius, 150vmax) at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%));
   }
 }
