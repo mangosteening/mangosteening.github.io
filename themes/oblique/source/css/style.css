@@ -1593,6 +1593,57 @@ a {
   color: var(--accent);
 }
 
+/* ---------- 页脚本站运行时间 ---------- */
+
+.uptime {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.uptime__dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(209, 88, 54, 0.1);
+  animation: uptime-pulse 2.8s ease-in-out infinite;
+}
+
+.uptime__label {
+  color: var(--ink-muted);
+}
+
+.uptime__value {
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.home-foot__uptime {
+  flex-basis: 100%;
+  margin-top: 2px;
+}
+
+.site-footer__uptime .uptime__value {
+  color: var(--ink-soft);
+}
+
+@keyframes uptime-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* ---------- 窄屏：把斜线构图改为纵向排布 ---------- */
 
 @media (max-width: 1279px) {
@@ -1861,6 +1912,10 @@ a {
 
   .orbit__ring,
   .orbit__pivot {
+    animation: none;
+  }
+
+  .uptime__dot {
     animation: none;
   }
 
