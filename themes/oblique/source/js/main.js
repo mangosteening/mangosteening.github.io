@@ -347,40 +347,43 @@
     else window.addEventListener('load', syncGiscusAfterLoad);
   }
 
-  // 点击文章卡片后先展开全屏幕布，再导航到文章页。
+  // 点击文章入口（首页卡片、归档、标签/分类列表、底部相邻文章）后先展开全屏幕布，再导航。
   var pageTransitioning = false;
   var pageTransitionTimer = 0;
 
-  Array.prototype.forEach.call(document.querySelectorAll('.post-card__link'), function (link) {
-    link.addEventListener('click', function (event) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (link.target && link.target !== '_self') return;
-      if (link.hasAttribute('download') || link.origin !== window.location.origin) return;
-      if (link.pathname === window.location.pathname && link.search === window.location.search) return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  Array.prototype.forEach.call(
+    document.querySelectorAll('.post-card__link, .archive-row, .post-nav__link, .post-row'),
+    function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.target && link.target !== '_self') return;
+        if (link.hasAttribute('download') || link.origin !== window.location.origin) return;
+        if (link.pathname === window.location.pathname && link.search === window.location.search) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      if (pageTransitioning) {
+        if (pageTransitioning) {
+          event.preventDefault();
+          return;
+        }
+
         event.preventDefault();
-        return;
-      }
+        pageTransitioning = true;
+        document.documentElement.classList.add('page-transition-leaving');
+        try { window.sessionStorage.setItem('oblique-page-transition', String(Date.now())); } catch (error) {}
 
-      event.preventDefault();
-      pageTransitioning = true;
-      document.documentElement.classList.add('page-transition-leaving');
-      try { window.sessionStorage.setItem('oblique-page-transition', String(Date.now())); } catch (error) {}
+        pageTransitionTimer = window.setTimeout(function () {
+          window.location.href = link.href;
+        }, 360);
 
-      pageTransitionTimer = window.setTimeout(function () {
-        window.location.href = link.href;
-      }, 360);
-
-      window.setTimeout(function () {
-        if (!pageTransitioning) return;
-        pageTransitioning = false;
-        document.documentElement.classList.remove('page-transition-leaving');
-        try { window.sessionStorage.removeItem('oblique-page-transition'); } catch (error) {}
-      }, 6000);
-    });
-  });
+        window.setTimeout(function () {
+          if (!pageTransitioning) return;
+          pageTransitioning = false;
+          document.documentElement.classList.remove('page-transition-leaving');
+          try { window.sessionStorage.removeItem('oblique-page-transition'); } catch (error) {}
+        }, 6000);
+      });
+    }
+  );
 
   window.addEventListener('pageshow', function (event) {
     if (!event.persisted) return;
