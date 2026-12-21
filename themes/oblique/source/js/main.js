@@ -346,4 +346,72 @@
     if (document.readyState === 'complete') syncGiscusAfterLoad();
     else window.addEventListener('load', syncGiscusAfterLoad);
   }
+
+  // 点击文章卡片后先展开全屏幕布，再导航到文章页。
+  var pageTransitioning = false;
+  var pageTransitionTimer = 0;
+
+  Array.prototype.forEach.call(document.querySelectorAll('.post-card__link'), function (link) {
+    link.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.target && link.target !== '_self') return;
+      if (link.hasAttribute('download') || link.origin !== window.location.origin) return;
+      if (link.pathname === window.location.pathname && link.search === window.location.search) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      if (pageTransitioning) {
+        event.preventDefault();
+        return;
+      }
+
+      event.preventDefault();
+      pageTransitioning = true;
+      document.documentElement.classList.add('page-transition-leaving');
+      try { window.sessionStorage.setItem('oblique-page-transition', String(Date.now())); } catch (error) {}
+
+      pageTransitionTimer = window.setTimeout(function () {
+        window.location.href = link.href;
+      }, 360);
+
+      window.setTimeout(function () {
+        if (!pageTransitioning) return;
+        pageTransitioning = false;
+        document.documentElement.classList.remove('page-transition-leaving');
+        try { window.sessionStorage.removeItem('oblique-page-transition'); } catch (error) {}
+      }, 6000);
+    });
+  });
+
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    pageTransitioning = false;
+    window.clearTimeout(pageTransitionTimer);
+    document.documentElement.classList.remove('page-transition-leaving', 'page-transition-enter', 'page-transition-reveal');
+    document.documentElement.removeAttribute('data-page-transition-start');
+  });
+
+  if (document.documentElement.classList.contains('page-transition-enter')) {
+    var pageVeil = document.querySelector('.page-veil');
+    var pageTransitionStart = Number(document.documentElement.getAttribute('data-page-transition-start')) || Date.now();
+    var pageRevealDelay = Math.max(0, 640 - (Date.now() - pageTransitionStart));
+    var finishPageReveal = function () {
+      if (!document.documentElement.classList.contains('page-transition-enter')) return;
+      document.documentElement.classList.remove('page-transition-enter', 'page-transition-reveal');
+      document.documentElement.removeAttribute('data-page-transition-start');
+    };
+
+    window.setTimeout(function () {
+      window.requestAnimationFrame(function () {
+        if (!document.documentElement.classList.contains('page-transition-enter')) return;
+        document.documentElement.classList.add('page-transition-reveal');
+      });
+    }, pageRevealDelay);
+
+    if (pageVeil) {
+      pageVeil.addEventListener('animationend', function (event) {
+        if (event.animationName === 'page-veil-out') finishPageReveal();
+      });
+    }
+    window.setTimeout(finishPageReveal, pageRevealDelay + 1100);
+  }
 }());
