@@ -1,3 +1,6 @@
+<% var assetVersion = Date.now(); %>
+<% var giscusLightTheme = full_url_for('/css/giscus-oblique.css') + '?v=' + assetVersion; %>
+<% var giscusDarkTheme = full_url_for('/css/giscus-oblique-dark.css') + '?v=' + assetVersion; %>
 <article class="entry">
   <header class="entry-header">
     <p class="entry-kicker">JOURNAL / <%= date(page.date, 'YYYY') %></p>
@@ -52,7 +55,7 @@
   <h2 class="visually-hidden">评论</h2>
   <div class="giscus"></div>
 
-  <script src="https://giscus.app/client.js"
+  <script data-giscus-loader src="https://giscus.app/client.js"
         data-repo="mangosteening/mangosteening.github.io"
         data-repo-id="R_kgDOWa8c9w"
         data-category="Comments"
@@ -62,7 +65,9 @@
         data-reactions-enabled="1"
         data-emit-metadata="0"
         data-input-position="bottom"
-        data-theme="<%- full_url_for('/css/giscus-oblique.css') %>"
+        data-theme="<%= giscusLightTheme %>"
+        data-theme-light="<%= giscusLightTheme %>"
+        data-theme-dark="<%= giscusDarkTheme %>"
         data-lang="zh-CN"
         data-loading="lazy"
         crossorigin="anonymous"
