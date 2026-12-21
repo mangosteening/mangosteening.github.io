@@ -141,6 +141,18 @@ main .gsc-reactions > div {
   margin-top: 0 !important;
 }
 
+/* The smiley sits at the right edge now, so open its emoji menu leftwards instead of off the iframe. */
+main .gsc-reactions-menu .gsc-reactions-popover {
+  left: auto !important;
+  right: 0 !important;
+}
+
+main .gsc-reactions-menu .gsc-reactions-popover.open::before,
+main .gsc-reactions-menu .gsc-reactions-popover.open::after {
+  left: auto !important;
+  right: 9px !important;
+}
+
 /* Keep the composer minimal: text field, reaction picker, and submit/login button. */
 main .gsc-reactions-count,
 main .gsc-header,
