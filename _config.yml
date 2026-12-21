@@ -12,7 +12,7 @@ timezone: Asia/Shanghai
 
 # 网址
 # 部署后请把 url 改为你的正式网址，例如 https://你的用户名.github.io/
-url: https://mangosteening.github.io/
+url: https://mangosteening.dpdns.org/
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
@@ -92,4 +92,3 @@ deploy:
   type: git
   repo: https://github.com/mangosteening/mangosteening.github.io.git
   branch: main
-
