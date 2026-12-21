@@ -268,16 +268,22 @@
     }
 
     var rect = button.getBoundingClientRect();
+    var viewportWidth = window.innerWidth;
+    var viewportHeight = window.innerHeight;
     var originX = rect.left + rect.width / 2;
     var originY = rect.top + rect.height / 2;
-    var radius = Math.ceil(Math.hypot(
-      Math.max(originX, window.innerWidth - originX),
-      Math.max(originY, window.innerHeight - originY)
-    ));
+    var radius = Math.hypot(
+      Math.max(originX, viewportWidth - originX),
+      Math.max(originY, viewportHeight - originY)
+    );
+    // clip-path: circle() 的百分比半径基准是参考框的归一化对角线。
+    var radiusReference = Math.hypot(viewportWidth, viewportHeight) / Math.SQRT2;
+    // 用百分比而不是 px：部分手机浏览器在 View Transition 伪元素里
+    // 会错误地按设备像素解释像素长度，高 DPR 下会让圆心偏移。
     var rootStyle = document.documentElement.style;
-    rootStyle.setProperty('--theme-reveal-x', originX + 'px');
-    rootStyle.setProperty('--theme-reveal-y', originY + 'px');
-    rootStyle.setProperty('--theme-reveal-radius', radius + 'px');
+    rootStyle.setProperty('--theme-reveal-x', (originX / viewportWidth * 100).toFixed(3) + '%');
+    rootStyle.setProperty('--theme-reveal-y', (originY / viewportHeight * 100).toFixed(3) + '%');
+    rootStyle.setProperty('--theme-reveal-radius', ((radius / radiusReference * 100) + 0.15).toFixed(2) + '%');
 
     var applied = false;
     function applyOnce() {
