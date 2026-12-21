@@ -210,4 +210,134 @@
       if (!document.hidden) updateUptime();
     });
   });
+
+  var themeToggles = document.querySelectorAll('[data-theme-toggle]');
+  var systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function readStoredTheme() {
+    try {
+      var value = window.localStorage.getItem('oblique-theme');
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function giscusThemeUrl(theme) {
+    var loader = document.querySelector('script[data-giscus-loader]');
+    return loader ? loader.getAttribute('data-theme-' + theme) : null;
+  }
+
+  function updateGiscusTheme(theme) {
+    var frame = document.querySelector('.comments iframe.giscus-frame');
+    var themeUrl = giscusThemeUrl(theme);
+    if (!frame || !frame.contentWindow || !themeUrl) return;
+    frame.contentWindow.postMessage({ giscus: { setConfig: { theme: themeUrl } } }, 'https://giscus.app');
+  }
+
+  window.addEventListener('message', function (event) {
+    if (event.origin !== 'https://giscus.app' || !event.data || !event.data.giscus) return;
+    if (typeof event.data.giscus.resizeHeight !== 'number') return;
+    updateGiscusTheme(currentTheme());
+  });
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#101712' : '#ece8dd');
+
+    Array.prototype.forEach.call(themeToggles, function (button) {
+      var isDark = theme === 'dark';
+      button.setAttribute('aria-label', isDark ? '切换到日间模式' : '切换到夜间模式');
+      button.setAttribute('title', isDark ? '切换到日间模式' : '切换到夜间模式');
+      button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    });
+
+    updateGiscusTheme(theme);
+  }
+
+  function changeThemeFromButton(button, next) {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition !== 'function' || reduceMotion) {
+      applyTheme(next);
+      return;
+    }
+
+    var rect = button.getBoundingClientRect();
+    var originX = rect.left + rect.width / 2;
+    var originY = rect.top + rect.height / 2;
+    var radius = Math.ceil(Math.hypot(
+      Math.max(originX, window.innerWidth - originX),
+      Math.max(originY, window.innerHeight - originY)
+    ));
+    var rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--theme-reveal-x', originX + 'px');
+    rootStyle.setProperty('--theme-reveal-y', originY + 'px');
+    rootStyle.setProperty('--theme-reveal-radius', radius + 'px');
+
+    var applied = false;
+    function applyOnce() {
+      if (applied) return;
+      applied = true;
+      applyTheme(next);
+    }
+
+    try {
+      var transition = document.startViewTransition(applyOnce);
+      if (transition && transition.updateCallbackDone) {
+        transition.updateCallbackDone.catch(function () { if (!applied) applyOnce(); });
+      }
+      if (transition && transition.ready) transition.ready.catch(function () {});
+      if (transition && transition.finished) transition.finished.catch(function () {});
+    } catch (error) {
+      applyOnce();
+    }
+  }
+
+  Array.prototype.forEach.call(themeToggles, function (button) {
+    button.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      try { window.localStorage.setItem('oblique-theme', next); } catch (error) {}
+      changeThemeFromButton(button, next);
+    });
+  });
+
+  function followSystemTheme(event) {
+    if (!readStoredTheme()) applyTheme(event.matches ? 'dark' : 'light');
+  }
+
+  if (systemTheme) {
+    if (systemTheme.addEventListener) systemTheme.addEventListener('change', followSystemTheme);
+    else if (systemTheme.addListener) systemTheme.addListener(followSystemTheme);
+  }
+
+  applyTheme(currentTheme());
+
+  // Giscus 在 iframe 里：它加载完成后，再让它采用当前页面选的日/夜主题。
+  var giscusHost = document.querySelector('.comments .giscus');
+  if (giscusHost) {
+    var syncGiscusFrame = function () {
+      var frame = giscusHost.querySelector('iframe.giscus-frame');
+      if (!frame || frame.getAttribute('data-theme-bound') === 'true') return;
+      frame.setAttribute('data-theme-bound', 'true');
+      frame.addEventListener('load', function () { updateGiscusTheme(currentTheme()); });
+      updateGiscusTheme(currentTheme());
+    };
+    syncGiscusFrame();
+    if (window.MutationObserver) new MutationObserver(syncGiscusFrame).observe(giscusHost, { childList: true, subtree: true });
+
+    // Giscus 的 iframe 也可能在我们挂上 load 监听之前就加载完；
+    // 页面 load 后再补几次主题同步，等它的消息监听准备好。
+    var syncGiscusAfterLoad = function () {
+      [0, 350, 1200, 2600].forEach(function (delay) {
+        window.setTimeout(function () { updateGiscusTheme(currentTheme()); }, delay);
+      });
+    };
+    if (document.readyState === 'complete') syncGiscusAfterLoad();
+    else window.addEventListener('load', syncGiscusAfterLoad);
+  }
 }());
