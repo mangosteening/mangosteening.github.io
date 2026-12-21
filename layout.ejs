@@ -1,0 +1,93 @@
+<%
+  var currentPath = '/' + String(page.path || '').replace(/index\.html$/, '');
+  var isHome = currentPath === '/';
+  var year = new Date().getFullYear();
+  var navItems = [
+    {
+      no: '01',
+      label: '归档',
+      href: '/archives/',
+      active: currentPath.indexOf('/archives/') === 0 || currentPath.indexOf('/tags/') === 0 || currentPath.indexOf('/categories/') === 0
+    },
+    { no: '02', label: '关于', href: '/about/', active: currentPath.indexOf('/about/') === 0 }
+  ];
+  var sectionTitle = page.title || (page.tag ? '#' + page.tag : page.category || (page.archive ? '归档' : ''));
+  var documentTitle = sectionTitle ? sectionTitle + ' · ' + config.title : config.title;
+  var documentDescription = page.description || config.description || '';
+  var uptimeSince = theme.uptime_since || '2026-12-20T17:49:06Z';
+  var assetVersion = Date.now();
+%>
+<!doctype html>
+<html lang="<%= config.language || 'zh-CN' %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= documentTitle %></title>
+  <meta name="description" content="<%= documentDescription %>">
+  <meta name="theme-color" content="#ece8dd">
+  <link rel="stylesheet" href="<%- url_for('/css/style.css') %>?v=<%= assetVersion %>">
+</head>
+<body class="<%= isHome ? 'is-home' : 'is-inner' %>">
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__wash ambient__wash--one"></span>
+    <span class="ambient__wash ambient__wash--two"></span>
+    <span class="ambient__wash ambient__wash--three"></span>
+    <span class="ambient__grain"></span>
+  </div>
+
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="<%- url_for('/') %>" aria-label="<%= config.title %> 首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name"><%= config.title %></span>
+        <span class="brand-note">OBLIQUE</span>
+      </a>
+      <div class="header-tools">
+        <span class="header-issue"><%= theme.folio || 'VOL. 01' %></span>
+        <nav class="site-nav" aria-label="主导航">
+          <% navItems.forEach(function (item) { %>
+            <a href="<%- url_for(item.href) %>"<%- item.active ? ' aria-current="page"' : '' %>><span class="nav-no"><%= item.no %></span><%= item.label %></a>
+          <% }); %>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="<%= isHome ? 'home-main' : 'inner-main' %>">
+    <%- body %>
+  </main>
+
+  <% if (isHome) { %>
+    <footer class="home-foot">
+      <span>© <%= year %> <%= config.author || config.title %></span>
+      <span class="home-foot__rule" aria-hidden="true"></span>
+      <span>POWERED BY</span>
+      <span class="home-foot__rule" aria-hidden="true"></span>
+      <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">HEXO</a>
+      <span class="home-foot__uptime">
+        <span class="uptime" role="timer" data-uptime-since="<%= uptimeSince %>">
+          <span class="uptime__dot" aria-hidden="true"></span>
+          <span class="uptime__label">本站已正常运行</span>
+          <span class="uptime__value" data-uptime-value>正在计时…</span>
+        </span>
+      </span>
+    </footer>
+  <% } else { %>
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <p>© <%= year %> <%= config.author || config.title %> <span aria-hidden="true">·</span> <%= config.title %></p>
+        <span class="uptime site-footer__uptime" role="timer" data-uptime-since="<%= uptimeSince %>">
+          <span class="uptime__dot" aria-hidden="true"></span>
+          <span class="uptime__label">本站已正常运行</span>
+          <span class="uptime__value" data-uptime-value>正在计时…</span>
+        </span>
+        <p>POWERED BY<span aria-hidden="true">—</span> <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a></p>
+      </div>
+    </footer>
+  <% } %>
+
+  <script src="<%- url_for('/js/main.js') %>?v=<%= assetVersion %>"></script>
+</body>
+</html>
