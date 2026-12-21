@@ -185,4 +185,29 @@
       rails.forEach(function (recalc) { recalc(); });
     }, 160);
   });
+
+  function padTime(value) {
+    return value < 10 ? '0' + value : String(value);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-uptime-since]'), function (clock) {
+    var output = clock.querySelector('[data-uptime-value]');
+    var start = Date.parse(clock.getAttribute('data-uptime-since'));
+    if (!output || !isFinite(start)) return;
+
+    function updateUptime() {
+      var total = Math.max(0, Math.floor((Date.now() - start) / 1000));
+      var days = Math.floor(total / 86400);
+      var hours = Math.floor((total % 86400) / 3600);
+      var minutes = Math.floor((total % 3600) / 60);
+      var seconds = total % 60;
+      output.textContent = days + ' 天 ' + padTime(hours) + ':' + padTime(minutes) + ':' + padTime(seconds);
+    }
+
+    updateUptime();
+    window.setInterval(updateUptime, 1000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) updateUptime();
+    });
+  });
 }());
