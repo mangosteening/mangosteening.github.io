@@ -65,10 +65,12 @@
       <span>POWERED BY</span>
       <span class="home-foot__rule" aria-hidden="true"></span>
       <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">HEXO</a>
-      <span class="uptime home-foot__uptime" role="timer" data-uptime-since="<%= uptimeSince %>">
-        <span class="uptime__dot" aria-hidden="true"></span>
-        <span class="uptime__label">本站已正常运行</span>
-        <span class="uptime__value" data-uptime-value>正在计时…</span>
+      <span class="home-foot__uptime">
+        <span class="uptime" role="timer" data-uptime-since="<%= uptimeSince %>">
+          <span class="uptime__dot" aria-hidden="true"></span>
+          <span class="uptime__label">本站已正常运行</span>
+          <span class="uptime__value" data-uptime-value>正在计时…</span>
+        </span>
       </span>
     </footer>
   <% } else { %>
