@@ -1564,10 +1564,10 @@ a {
 }
 
 .site-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 20px;
   width: min(1180px, calc(100% - 2 * var(--gutter)));
   margin: 0 auto;
   padding-top: 20px;
@@ -1582,6 +1582,15 @@ a {
 
 .site-footer__inner p {
   margin: 0;
+}
+
+.site-footer__inner > p:first-child {
+  justify-self: start;
+}
+
+.site-footer__inner > p:last-child {
+  justify-self: end;
+  text-align: right;
 }
 
 .site-footer__inner a {
@@ -1643,6 +1652,7 @@ a {
 
 .site-footer__uptime {
   align-self: center;
+  justify-self: start;
 }
 
 @keyframes uptime-pulse {
@@ -1904,7 +1914,13 @@ a {
   }
 
   .site-footer__inner {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .site-footer__inner > p:last-child {
+    justify-self: start;
+    text-align: left;
   }
 }
 
