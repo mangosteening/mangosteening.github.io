@@ -14,6 +14,7 @@
   var sectionTitle = page.title || (page.tag ? '#' + page.tag : page.category || (page.archive ? '归档' : ''));
   var documentTitle = sectionTitle ? sectionTitle + ' · ' + config.title : config.title;
   var documentDescription = page.description || config.description || '';
+  var uptimeSince = theme.uptime_since || '2026-12-20T17:49:06Z';
 %>
 <!doctype html>
 <html lang="<%= config.language || 'zh-CN' %>">
@@ -64,11 +65,21 @@
       <span>POWERED BY</span>
       <span class="home-foot__rule" aria-hidden="true"></span>
       <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">HEXO</a>
+      <span class="uptime home-foot__uptime" role="timer" data-uptime-since="<%= uptimeSince %>">
+        <span class="uptime__dot" aria-hidden="true"></span>
+        <span class="uptime__label">本站已正常运行</span>
+        <span class="uptime__value" data-uptime-value>正在计时…</span>
+      </span>
     </footer>
   <% } else { %>
     <footer class="site-footer">
       <div class="site-footer__inner">
         <p>© <%= year %> <%= config.author || config.title %> <span aria-hidden="true">·</span> <%= config.title %></p>
+        <span class="uptime site-footer__uptime" role="timer" data-uptime-since="<%= uptimeSince %>">
+          <span class="uptime__dot" aria-hidden="true"></span>
+          <span class="uptime__label">本站已正常运行</span>
+          <span class="uptime__value" data-uptime-value>正在计时…</span>
+        </span>
         <p>POWERED BY<span aria-hidden="true">—</span> <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a></p>
       </div>
     </footer>
