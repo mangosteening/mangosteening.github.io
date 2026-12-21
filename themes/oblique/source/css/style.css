@@ -1308,6 +1308,53 @@ a {
   line-height: 1.5;
 }
 
+/* ---------- 文章评论：毛玻璃回响簿 ---------- */
+
+.comments {
+  width: min(820px, calc(100% - 2 * var(--gutter)));
+  margin: clamp(38px, 5vw, 56px) auto 0;
+  padding: clamp(18px, 2.6vw, 28px) clamp(18px, 3vw, 32px);
+  border: 1px solid var(--glass-border);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(209, 88, 54, 0.10), transparent 42%),
+    linear-gradient(140deg, rgba(255, 252, 245, 0.58), rgba(255, 252, 245, 0.26));
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+.comments .giscus {
+  position: relative;
+  min-height: 92px;
+}
+
+.comments .giscus:empty::before {
+  display: block;
+  padding: 26px 0;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-align: center;
+  content: "正在加载评论…";
+}
+
+.comments iframe.giscus-frame {
+  width: 100%;
+  border: 0;
+  color-scheme: light;
+  background: transparent;
+}
+
+@media (max-width: 640px) {
+  .comments {
+    margin-top: 32px;
+    padding: 16px 14px 12px;
+    border-radius: 22px;
+  }
+}
+
 /* ---------- 列表页：归档、标签、分类 ---------- */
 
 .listing {

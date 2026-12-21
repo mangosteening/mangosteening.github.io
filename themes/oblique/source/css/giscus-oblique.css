@@ -1,0 +1,199 @@
+/*! Giscus theme for Oblique / 斜光
+ * Adapted from giscus' GitHub Light theme (MIT License, Copyright GitHub Inc.).
+ * Warm paper, soft ink and the same orange accent as the site.
+ */
+
+:host,
+html {
+  --font-family-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --font-family-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+  --font-family-monospace: "Cascadia Mono", "Cascadia Code", "SFMono-Regular", Consolas, Menlo, monospace;
+  --font-family-default: var(--font-family-sans);
+}
+
+html,
+body {
+  background: transparent !important;
+}
+
+body {
+  color: #19251f;
+  font-family: var(--font-family-default);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  --color-prettylights-syntax-comment: #6b7e73;
+  --color-prettylights-syntax-constant: #a34f2e;
+  --color-prettylights-syntax-entity: #7a6182;
+  --color-prettylights-syntax-storage-modifier-import: #19251f;
+  --color-prettylights-syntax-entity-tag: #3f6c5b;
+  --color-prettylights-syntax-keyword: #a33e23;
+  --color-prettylights-syntax-string: #426d5d;
+  --color-prettylights-syntax-variable: #9a5a20;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #8a3f2a;
+  --color-prettylights-syntax-invalid-illegal-text: #fff9ef;
+  --color-prettylights-syntax-invalid-illegal-bg: #a33e23;
+  --color-prettylights-syntax-carriage-return-text: #fff9ef;
+  --color-prettylights-syntax-carriage-return-bg: #a33e23;
+  --color-prettylights-syntax-string-regexp: #3f6c5b;
+  --color-prettylights-syntax-markup-list: #6b5130;
+  --color-prettylights-syntax-markup-heading: #8c4a31;
+  --color-prettylights-syntax-markup-italic: #19251f;
+  --color-prettylights-syntax-markup-bold: #19251f;
+  --color-prettylights-syntax-markup-deleted-text: #8a3f2a;
+  --color-prettylights-syntax-markup-deleted-bg: #f6e2d8;
+  --color-prettylights-syntax-markup-inserted-text: #3f6c5b;
+  --color-prettylights-syntax-markup-inserted-bg: #e5eee5;
+  --color-prettylights-syntax-markup-changed-text: #8c5e2e;
+  --color-prettylights-syntax-markup-changed-bg: #f4e3c8;
+  --color-prettylights-syntax-markup-ignored-text: #eaeef2;
+  --color-prettylights-syntax-markup-ignored-bg: #19251f;
+  --color-prettylights-syntax-meta-diff-range: #7a6182;
+  --color-prettylights-syntax-brackethighlighter-angle: #4b5851;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #7d857a;
+  --color-prettylights-syntax-constant-other-reference-link: #426d5d;
+
+  --color-btn-text: #19251f;
+  --color-btn-bg: rgba(255, 252, 245, 0.56);
+  --color-btn-border: rgba(25, 37, 31, 0.16);
+  --color-btn-shadow: 0 1px 0 rgba(25, 37, 31, 0.04);
+  --color-btn-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  --color-btn-hover-bg: rgba(255, 252, 245, 0.84);
+  --color-btn-hover-border: rgba(25, 37, 31, 0.3);
+  --color-btn-active-bg: rgba(209, 88, 54, 0.14);
+  --color-btn-active-border: rgba(209, 88, 54, 0.45);
+  --color-btn-selected-bg: rgba(209, 88, 54, 0.13);
+  --color-btn-primary-text: #fff9ef;
+  --color-btn-primary-bg: #c25533;
+  --color-btn-primary-border: rgba(163, 62, 35, 0.4);
+  --color-btn-primary-shadow: 0 6px 16px -10px rgba(163, 62, 35, 0.55);
+  --color-btn-primary-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --color-btn-primary-hover-bg: #b64b2c;
+  --color-btn-primary-hover-border: #a33e23;
+  --color-btn-primary-selected-bg: #a33e23;
+  --color-btn-primary-selected-shadow: inset 0 1px 0 rgba(90, 31, 14, 0.2);
+  --color-btn-primary-disabled-text: rgba(255, 249, 239, 0.8);
+  --color-btn-primary-disabled-bg: #d6a18e;
+  --color-btn-primary-disabled-border: rgba(163, 62, 35, 0.25);
+
+  --color-action-list-item-default-hover-bg: rgba(25, 37, 31, 0.05);
+  --color-segmented-control-bg: rgba(25, 37, 31, 0.06);
+  --color-segmented-control-button-bg: rgba(255, 252, 245, 0.78);
+  --color-segmented-control-button-selected-border: rgba(25, 37, 31, 0.28);
+  --color-fg-default: #19251f;
+  --color-fg-muted: #4b5851;
+  --color-fg-subtle: #7d857a;
+  --color-canvas-default: rgba(255, 252, 245, 0.55);
+  --color-canvas-overlay: #faf6ec;
+  --color-canvas-inset: rgba(25, 37, 31, 0.055);
+  --color-canvas-subtle: rgba(255, 252, 245, 0.44);
+  --color-border-default: rgba(25, 37, 31, 0.17);
+  --color-border-muted: rgba(25, 37, 31, 0.1);
+  --color-neutral-muted: rgba(25, 37, 31, 0.08);
+  --color-accent-fg: #b84b2c;
+  --color-accent-emphasis: #d15836;
+  --color-accent-muted: rgba(209, 88, 54, 0.32);
+  --color-accent-subtle: rgba(209, 88, 54, 0.09);
+  --color-success-fg: #4f7c6b;
+  --color-attention-fg: #8d681f;
+  --color-attention-muted: rgba(190, 153, 80, 0.4);
+  --color-attention-subtle: rgba(243, 228, 190, 0.55);
+  --color-danger-fg: #a33e23;
+  --color-danger-muted: rgba(209, 88, 54, 0.35);
+  --color-danger-subtle: rgba(209, 88, 54, 0.09);
+  --color-primer-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --color-scale-gray-1: rgba(25, 37, 31, 0.06);
+  --color-scale-blue-1: rgba(209, 88, 54, 0.12);
+  --color-social-reaction-bg-hover: rgba(25, 37, 31, 0.06);
+  --color-social-reaction-bg-reacted-hover: rgba(209, 88, 54, 0.13);
+}
+
+main .gsc-comment-content {
+  font-size: 0.93rem;
+  line-height: 1.85;
+}
+
+main .gsc-comment-content a {
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(209, 88, 54, 0.45);
+}
+
+main .gsc-main {
+  gap: 0.85rem;
+}
+
+main .gsc-comments {
+  gap: 1rem;
+}
+
+main .gsc-reactions {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+main .gsc-reactions > div {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+}
+
+/* Keep the composer minimal: text field, reaction picker, and submit/login button. */
+main .gsc-reactions-count,
+main .gsc-header,
+main .gsc-comment-box-tabs,
+main .gsc-comment-box-textarea-extras,
+main .gsc-comment-box-markdown-hint,
+main .gsc-comment-box-bottom > .link-secondary {
+  display: none !important;
+}
+
+main .gsc-loading-text {
+  font-family: var(--font-family-monospace);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+}
+
+main .gsc-comment > .color-bg-primary {
+  border-radius: 18px;
+  box-shadow: 0 18px 28px -30px rgba(25, 37, 31, 0.34);
+}
+
+main .gsc-comment-box {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+main .gsc-comment-box-textarea {
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px !important;
+  border-bottom-style: solid !important;
+}
+
+main .gsc-comment-box-bottom {
+  padding: 0 0.15rem 0.3rem;
+}
+
+main .btn {
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+main .gsc-loading-image {
+  background-image: none;
+  border: 2px solid rgba(209, 88, 54, 0.2);
+  border-top-color: #d15836;
+  border-radius: 50%;
+  animation: oblique-giscus-loading 1.15s linear infinite;
+}
+
+@keyframes oblique-giscus-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
