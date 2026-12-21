@@ -12,7 +12,7 @@ ring_inner_repeat: 3
 ring_outer_note: "TOMORROW IS ANOTHER DAY"
 
 # 页眉右上角的期号小字
-folio: "VERSION 1.0"
+folio: "VERSION 1.2"
 
 # 首页两条轨道的标题
 rail_top_label: "SIDE A — 光面"
@@ -23,3 +23,6 @@ rail_bottom_title: "漫游旧章"
 # 斜线两端的注记
 axis_label_start: "THE OBLIQUE LINE"
 axis_label_end: "N 28° E"
+
+# 页脚「本站已正常运行」的计时起点；这里是首次成功部署的时间（UTC）
+uptime_since: "2026-12-20T17:49:06Z"
