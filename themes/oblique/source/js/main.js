@@ -417,4 +417,69 @@
     }
     window.setTimeout(finishPageReveal, pageRevealDelay + 1100);
   }
+
+  // 百叶窗画廊：点击照片打开大图，可左右切换或按 Esc 关闭。
+  var shutterViewer = document.querySelector('[data-shutter-viewer]');
+  if (shutterViewer) {
+    var shutterTiles = Array.prototype.slice.call(document.querySelectorAll('[data-shutter-open]'));
+    shutterTiles.sort(function (a, b) {
+      return Number(a.getAttribute('data-shutter-index')) - Number(b.getAttribute('data-shutter-index'));
+    });
+    var shutterImage = shutterViewer.querySelector('[data-shutter-image]');
+    var shutterCounter = shutterViewer.querySelector('[data-shutter-counter]');
+    var shutterTitle = shutterViewer.querySelector('.shutter-viewer__title');
+    var shutterNote = shutterViewer.querySelector('.shutter-viewer__note');
+    var shutterClose = shutterViewer.querySelector('[data-shutter-close]');
+    var shutterPrev = shutterViewer.querySelector('[data-shutter-prev]');
+    var shutterNext = shutterViewer.querySelector('[data-shutter-next]');
+    var shutterIndex = 0;
+
+    function showShutter(index) {
+      if (!shutterTiles.length) return;
+      shutterIndex = (index + shutterTiles.length) % shutterTiles.length;
+      var tile = shutterTiles[shutterIndex];
+      shutterImage.src = tile.getAttribute('data-shutter-src');
+      shutterImage.alt = tile.getAttribute('data-shutter-alt') || '';
+      shutterTitle.textContent = tile.getAttribute('data-shutter-title') || '';
+      shutterNote.textContent = tile.getAttribute('data-shutter-note') || '';
+      shutterCounter.textContent = padTime(shutterIndex + 1) + ' / ' + padTime(shutterTiles.length);
+    }
+
+    Array.prototype.forEach.call(shutterTiles, function (tile, index) {
+      tile.addEventListener('click', function () {
+        showShutter(index);
+        if (typeof shutterViewer.showModal === 'function') shutterViewer.showModal();
+        else shutterViewer.setAttribute('open', '');
+        document.documentElement.classList.add('shutter-viewer-open');
+      });
+    });
+
+    shutterPrev.addEventListener('click', function () { showShutter(shutterIndex - 1); });
+    shutterNext.addEventListener('click', function () { showShutter(shutterIndex + 1); });
+    shutterClose.addEventListener('click', function () { shutterViewer.close(); });
+
+    shutterViewer.addEventListener('click', function (event) {
+      if (event.target === shutterViewer) shutterViewer.close();
+    });
+
+    shutterViewer.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        showShutter(shutterIndex - 1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        showShutter(shutterIndex + 1);
+      }
+    });
+
+    shutterViewer.addEventListener('close', function () {
+      document.documentElement.classList.remove('shutter-viewer-open');
+    });
+
+    if (shutterTiles.length < 2) {
+      shutterPrev.hidden = true;
+      shutterNext.hidden = true;
+    }
+  }
 }());
