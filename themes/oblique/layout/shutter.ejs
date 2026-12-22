@@ -1,0 +1,79 @@
+<%
+  var photos = page.photos || [];
+  var shutterColumns = photos.length === 4 ? 2 : 3;
+%>
+<section class="shutter-page" aria-labelledby="shutter-title">
+  <header class="shutter-intro">
+    <div class="shutter-intro__copy">
+      <p class="listing-kicker">THE DISTANT HILLS / 光影标本</p>
+      <h1 class="shutter-title" id="shutter-title"><%= page.title %></h1>
+      <p class="shutter-lead"><%= page.description || '' %></p>
+    </div>
+  </header>
+
+  <% if (photos.length) { %>
+  <div class="shutter-wall<%= shutterColumns === 2 ? ' shutter-wall--two' : '' %>" data-shutter-gallery>
+    <% for (var col = 0; col < shutterColumns; col++) { %>
+    <div class="shutter-column">
+      <% photos.forEach(function (photo, index) { %>
+      <% if (index % shutterColumns !== col) return; %>
+    <figure class="shutter-frame" style="--shutter-order: <%= index %>">
+      <button class="shutter-frame__button" type="button"
+              data-shutter-open
+              data-shutter-index="<%= index %>"
+              data-shutter-src="<%= url_for(photo.src) %>"
+              data-shutter-title="<%= photo.title %>"
+              data-shutter-note="<%= photo.note || '' %>"
+              data-shutter-alt="<%= photo.alt || photo.title %>"
+              aria-label="放大查看《<%= photo.title %>》"
+              aria-haspopup="dialog">
+        <span class="shutter-frame__media">
+          <img src="<%= url_for(photo.src) %>"
+               alt="<%= photo.alt || '' %>"
+               <% if (photo.width && photo.height) { %>width="<%= photo.width %>" height="<%= photo.height %>"<% } %>
+               loading="<%= index === 0 ? 'eager' : 'lazy' %>"
+               decoding="async">
+          <span class="shutter-frame__no" aria-hidden="true"><%= (index + 1 < 10 ? '0' : '') + (index + 1) %></span>
+          <span class="shutter-frame__open" aria-hidden="true">↗</span>
+        </span>
+        <span class="shutter-frame__meta">
+          <span class="shutter-frame__label"><%= photo.label || '' %></span>
+          <span class="shutter-frame__title"><%= photo.title %></span>
+          <span class="shutter-frame__note"><%= photo.note || '' %></span>
+        </span>
+      </button>
+    </figure>
+      <% }); %>
+    </div>
+    <% } %>
+  </div>
+  <% } else { %>
+  <p class="shutter-empty">这里还空着。等光来，也等你放上第一张照片。</p>
+  <% } %>
+
+  <footer class="shutter-foot">
+    <span>LIGHT LEAVES MARKS. WE KEEP THEM.</span>
+    <span>点击图片放大 <span aria-hidden="true">↗</span></span>
+  </footer>
+</section>
+
+<dialog class="shutter-viewer" data-shutter-viewer aria-label="图片查看">
+  <div class="shutter-viewer__top">
+    <span class="shutter-viewer__count" data-shutter-counter aria-hidden="true"></span>
+    <button class="shutter-viewer__close" type="button" data-shutter-close aria-label="关闭图片查看"><span aria-hidden="true">×</span></button>
+  </div>
+  <figure class="shutter-viewer__figure">
+    <div class="shutter-viewer__stage">
+      <img class="shutter-viewer__image" data-shutter-image alt="">
+    </div>
+    <figcaption class="shutter-viewer__caption" aria-live="polite">
+      <span class="shutter-viewer__title" data-shutter-title></span>
+      <span class="shutter-viewer__note" data-shutter-note></span>
+    </figcaption>
+  </figure>
+  <div class="shutter-viewer__bottom">
+    <button class="shutter-viewer__nav" type="button" data-shutter-prev aria-label="上一张图片"><span aria-hidden="true">←</span></button>
+    <span class="shutter-viewer__hint">← → 切换 <span aria-hidden="true">·</span> Esc 关闭</span>
+    <button class="shutter-viewer__nav" type="button" data-shutter-next aria-label="下一张图片"><span aria-hidden="true">→</span></button>
+  </div>
+</dialog>
