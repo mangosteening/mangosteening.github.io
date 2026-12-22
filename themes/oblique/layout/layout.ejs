@@ -9,7 +9,8 @@
       href: '/archives/',
       active: currentPath.indexOf('/archives/') === 0 || currentPath.indexOf('/tags/') === 0 || currentPath.indexOf('/categories/') === 0
     },
-    { no: '02', label: '关于', href: '/about/', active: currentPath.indexOf('/about/') === 0 }
+    { no: '02', label: '远山', href: '/shutter/', active: currentPath.indexOf('/shutter/') === 0 },
+    { no: '03', label: '关于', href: '/about/', active: currentPath.indexOf('/about/') === 0 }
   ];
   var sectionTitle = page.title || (page.tag ? '#' + page.tag : page.category || (page.archive ? '归档' : ''));
   var documentTitle = sectionTitle ? sectionTitle + ' · ' + config.title : config.title;
