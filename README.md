@@ -120,7 +120,7 @@ tags:
 
 ### 3. 主题与样式
 
-Oblique 是随示例提供的自绘主题，没有引入外部字体、图片或 CDN：
+Oblique 是随示例提供的自绘主题，页面本身没有引入外部字体、图片或 CDN：
 
 - 首页环字、轴线、轨道的结构：`themes/oblique/layout/index.ejs`。
 - 顶部导航、页眉与页脚：`themes/oblique/layout/layout.ejs`。
@@ -128,6 +128,11 @@ Oblique 是随示例提供的自绘主题，没有引入外部字体、图片或
 - 配色、字体、环与轨道的尺寸：`themes/oblique/source/css/style.css` 文件顶部的 `:root` 变量，例如 `--accent`、`--axis-angle`、`--orbit-size`、`--rail-width`。
 - 环字重复次数、外层英文短句、轨道标题：`themes/oblique/_config.yml`。
 - 滑轨的箭头、拖动和键盘控制：`themes/oblique/source/js/main.js`。
+- 文章评论：`themes/oblique/layout/post.ejs` 里的 Giscus 配置；外层毛玻璃卡片在 `style.css` 的 `.comments` 段，评论框内部配色与字体在 `themes/oblique/source/css/giscus-oblique.css`。
+- 页脚“本站已正常运行”的计时起点：`themes/oblique/_config.yml` 的 `uptime_since`（ISO 8601 时间）。
+- 夜间模式：页眉的太阳/月亮按钮切换，选择保存在 `localStorage` 的 `oblique-theme`；首次访问跟随系统 `prefers-color-scheme`。切换时用 View Transitions API 从按钮圆心以圆形扩散，不支持或开启减少动态效果时直接切换。深色配色在 `style.css` 的“夜间模式”段，评论深色主题是 `themes/oblique/source/css/giscus-oblique-dark.css`。
+- 文章入口过渡幕布：`themes/oblique/layout/layout.ejs` 的 `.page-veil`、`style.css` 的 `.page-veil` 段，以及 `main.js` 对 `.post-card__link`、`.archive-row`、`.post-row`、`.post-nav__link` 的点击处理；幕布状态通过 `sessionStorage` 带到文章页，中心 `.page-veil__spinner` 会旋转。
+- 远山图片页：内容数据在 `source/shutter/index.md` 顶部的 `photos` 列表，布局在 `themes/oblique/layout/shutter.ejs`，样式在 `style.css` 的 `.shutter-*` 段，大图查看逻辑在 `main.js` 的 `shutterViewer` 段。
 
 几个常用的调整入口：
 
@@ -140,6 +145,10 @@ ring_outer_note: "A SMALL ATLAS OF WORDS & LIGHT"
 ```
 
 修改 `subtitle` 后，如果内圈文字有了空隙，可以适当调大 `ring_inner_repeat`；外层环字同理。`source/css/style.css` 顶部还有注释说明主要变量的用途。
+
+### 远山图片页
+
+「远山」页面把 `source/shutter/index.md` 的 `photos` 列表渲染成图片墙，图片文件放在 `source/images/shutter/`。每张照片有 `src`、`title`、`label`、`note`、`alt` 和 `width` / `height`：`title` 是图片标题，`label` 是上方英文小标签，`note` 是下方的一句描述，`alt` 用于无障碍描述；列表顺序决定编号。当前四张照片在桌面端排成两列、手机端排成单列；点击图片可打开大图，支持方向键切换、Esc 关闭。
 
 如果想把配色换成别的气质，可以改 `:root` 里的：
 
