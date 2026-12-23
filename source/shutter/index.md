@@ -44,4 +44,13 @@ photos:
     width: 1125
     height: 845
     uploadedAt: 2026-12-23T14:54:06.797Z
+  - src: https://img.mangosteening.dpdns.org/shutter/test.webp
+    title: 上传测试
+    label: TEST
+    note: 测试
+    alt: 上传测试
+    width: 1125
+    height: 1498
+    uploadedAt: 2026-12-23T16:49:22.456Z
+    uploadedBy: 一只鱼瀚
 ---
