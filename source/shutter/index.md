@@ -36,14 +36,6 @@ photos:
     width: 1125
     height: 1498
     uploadedAt: "2026-12-23T08:43:23.000Z"
-  - src: https://img.mangosteening.dpdns.org/shutter/test-photo.webp
-    title: 文件上传测试
-    label: TEST
-    note: 上传测试1
-    alt: 上传测试2
-    width: 1125
-    height: 1498
-    uploadedAt: "2026-12-23T14:18:17.000Z"
   - src: https://img.mangosteening.dpdns.org/shutter/delete-photo.webp
     title: 文件删除测试
     label: TEST
