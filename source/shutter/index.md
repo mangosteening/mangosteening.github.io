@@ -36,4 +36,12 @@ photos:
     width: 1125
     height: 1498
     uploadedAt: "2026-12-23T08:43:23.000Z"
+  - src: https://img.mangosteening.dpdns.org/shutter/activity-sunlight.webp
+    title: 暖阳
+    label: SUNLIGHT
+    note: 在冬天竟然给我一种万物竞发的错觉
+    alt: 暖阳
+    width: 1125
+    height: 845
+    uploadedAt: 2026-12-23T14:54:06.797Z
 ---
