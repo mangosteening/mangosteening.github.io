@@ -41,6 +41,7 @@
     <% photos.forEach(function (photo, index) { %>
     <figure class="shutter-frame">
       <% var photoDate = shutterDisplayTime(photo.uploadedAt); %>
+      <% var photoCredit = photo.uploadedBy ? '由' + photo.uploadedBy + '上传' : ''; %>
       <button class="shutter-frame__button" type="button"
               data-shutter-open
               data-shutter-index="<%= index %>"
@@ -48,6 +49,7 @@
               data-shutter-title="<%= photo.title %>"
               data-shutter-note="<%= photo.note || '' %>"
               data-shutter-date="<%= photoDate %>"
+              data-shutter-credit="<%= photoCredit %>"
               data-shutter-alt="<%= photo.alt || photo.title %>"
               aria-label="放大查看《<%= photo.title %>》"
               aria-haspopup="dialog">
@@ -69,6 +71,9 @@
           </span>
           <span class="shutter-frame__title"><%= photo.title %></span>
           <span class="shutter-frame__note"><%= photo.note || '' %></span>
+          <% if (photoCredit) { %>
+          <span class="shutter-frame__credit"><%= photoCredit %></span>
+          <% } %>
         </span>
       </button>
     </figure>
@@ -97,6 +102,7 @@
       <span class="shutter-viewer__title" data-shutter-title></span>
       <time class="shutter-viewer__date" data-shutter-date hidden></time>
       <span class="shutter-viewer__note" data-shutter-note></span>
+      <span class="shutter-viewer__credit" data-shutter-credit hidden></span>
     </figcaption>
   </figure>
   <div class="shutter-viewer__bottom">
