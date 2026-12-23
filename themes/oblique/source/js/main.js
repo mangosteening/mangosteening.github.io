@@ -418,13 +418,15 @@
     window.setTimeout(finishPageReveal, pageRevealDelay + 1100);
   }
 
-  // 百叶窗画廊：点击照片打开大图，可左右切换或按 Esc 关闭。
+  // 远山画廊：点击照片打开大图，可左右切换或按 Esc 关闭。
   var shutterViewer = document.querySelector('[data-shutter-viewer]');
   if (shutterViewer) {
     var shutterTiles = Array.prototype.slice.call(document.querySelectorAll('[data-shutter-open]'));
     shutterTiles.sort(function (a, b) {
       return Number(a.getAttribute('data-shutter-index')) - Number(b.getAttribute('data-shutter-index'));
     });
+    var shutterStage = shutterViewer.querySelector('.shutter-viewer__stage');
+    var shutterCaption = shutterViewer.querySelector('.shutter-viewer__caption');
     var shutterImage = shutterViewer.querySelector('[data-shutter-image]');
     var shutterCounter = shutterViewer.querySelector('[data-shutter-counter]');
     var shutterTitle = shutterViewer.querySelector('.shutter-viewer__title');
@@ -434,6 +436,49 @@
     var shutterPrev = shutterViewer.querySelector('[data-shutter-prev]');
     var shutterNext = shutterViewer.querySelector('[data-shutter-next]');
     var shutterIndex = 0;
+    var shutterSwitching = false;
+    var shutterTransition = 0;
+    var shutterPreloads = Object.create(null);
+    var shutterMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+    function shutterPrefersReducedMotion() {
+      return !!(shutterMotionQuery && shutterMotionQuery.matches);
+    }
+
+    function fillShutterDetails(tile, index) {
+      shutterTitle.textContent = tile.getAttribute('data-shutter-title') || '';
+      var date = tile.getAttribute('data-shutter-date') || '';
+      shutterDate.textContent = date;
+      shutterDate.hidden = !date;
+      shutterNote.textContent = tile.getAttribute('data-shutter-note') || '';
+      shutterCounter.textContent = padTime(index + 1) + ' / ' + padTime(shutterTiles.length);
+    }
+
+    function preloadShutterNeighbours() {
+      if (shutterTiles.length < 2) return;
+      [shutterTiles.length - 1, 1].forEach(function (offset) {
+        var tile = shutterTiles[(shutterIndex + offset + shutterTiles.length) % shutterTiles.length];
+        var url = tile.getAttribute('data-shutter-src');
+        if (!url || shutterPreloads[url]) return;
+        var image = new Image();
+        image.decoding = 'async';
+        image.src = url;
+        shutterPreloads[url] = image;
+      });
+    }
+
+    function animateShutterCaption() {
+      if (shutterPrefersReducedMotion()) return;
+      if (shutterCaption && typeof shutterCaption.animate === 'function') {
+        shutterCaption.animate(
+          [{ opacity: 0.25, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 260, easing: 'cubic-bezier(0.22, 0.8, 0.25, 1)' }
+        );
+      }
+      if (shutterCounter && typeof shutterCounter.animate === 'function') {
+        shutterCounter.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      }
+    }
 
     function showShutter(index) {
       if (!shutterTiles.length) return;
@@ -441,12 +486,119 @@
       var tile = shutterTiles[shutterIndex];
       shutterImage.src = tile.getAttribute('data-shutter-src');
       shutterImage.alt = tile.getAttribute('data-shutter-alt') || '';
-      shutterTitle.textContent = tile.getAttribute('data-shutter-title') || '';
-      var date = tile.getAttribute('data-shutter-date') || '';
-      shutterDate.textContent = date;
-      shutterDate.hidden = !date;
-      shutterNote.textContent = tile.getAttribute('data-shutter-note') || '';
-      shutterCounter.textContent = padTime(shutterIndex + 1) + ' / ' + padTime(shutterTiles.length);
+      fillShutterDetails(tile, shutterIndex);
+      preloadShutterNeighbours();
+    }
+
+    function switchShutter(index, direction) {
+      if (!shutterTiles.length || shutterSwitching) return;
+      var nextIndex = (index + shutterTiles.length) % shutterTiles.length;
+      if (nextIndex === shutterIndex) return;
+
+      var tile = shutterTiles[nextIndex];
+      var nextSrc = tile.getAttribute('data-shutter-src');
+      if (!nextSrc) return;
+
+      if (shutterPrefersReducedMotion()) {
+        showShutter(nextIndex);
+        return;
+      }
+
+      var previousIndex = shutterIndex;
+      var previousImage = shutterImage;
+      var transition = ++shutterTransition;
+      var incoming = document.createElement('img');
+      var incomingAnimation = null;
+      var outgoingAnimation = null;
+      var loadingTimer = 0;
+      var started = false;
+      var cleaned = false;
+
+      shutterSwitching = true;
+      shutterViewer.classList.add('is-switching');
+      shutterIndex = nextIndex;
+      fillShutterDetails(tile, nextIndex);
+      animateShutterCaption();
+
+      incoming.className = 'shutter-viewer__image shutter-viewer__image--incoming';
+      incoming.setAttribute('data-shutter-image', '');
+      incoming.alt = tile.getAttribute('data-shutter-alt') || '';
+      incoming.decoding = 'async';
+      shutterStage.appendChild(incoming);
+
+      function cleanupSwitch() {
+        if (incomingAnimation) incomingAnimation.cancel();
+        if (outgoingAnimation) outgoingAnimation.cancel();
+        if (incoming.parentNode === shutterStage) incoming.remove();
+        shutterSwitching = false;
+        shutterViewer.classList.remove('is-switching');
+      }
+
+      function fail() {
+        if (cleaned || transition !== shutterTransition) return;
+        cleaned = true;
+        window.clearTimeout(loadingTimer);
+        cleanupSwitch();
+        shutterIndex = previousIndex;
+        var previousTile = shutterTiles[previousIndex];
+        fillShutterDetails(previousTile, previousIndex);
+        var previousNote = previousTile.getAttribute('data-shutter-note') || '';
+        shutterNote.textContent = (previousNote ? previousNote + ' · ' : '') + '这张图片加载失败，已留在上一张。';
+      }
+
+      function beginSwap() {
+        if (cleaned || started || transition !== shutterTransition) return;
+        started = true;
+        window.clearTimeout(loadingTimer);
+
+        var shift = direction < 0 ? -18 : 18;
+        var easing = 'cubic-bezier(0.22, 0.8, 0.25, 1)';
+
+        if (typeof incoming.animate === 'function') {
+          incomingAnimation = incoming.animate(
+            [
+              { opacity: 0, transform: 'translateX(' + shift + 'px) scale(1.01)' },
+              { opacity: 1, transform: 'translateX(0) scale(1)' }
+            ],
+            { duration: 360, easing: easing, fill: 'both' }
+          );
+          if (typeof previousImage.animate === 'function') {
+            outgoingAnimation = previousImage.animate(
+              [
+                { opacity: 1, transform: 'translateX(0) scale(1)' },
+                { opacity: 0, transform: 'translateX(' + (-shift) + 'px) scale(0.985)' }
+              ],
+              { duration: 310, easing: easing, fill: 'both' }
+            );
+          }
+          Promise.resolve(incomingAnimation.finished).catch(function () {}).then(finish);
+          window.setTimeout(finish, 750);
+        } else {
+          finish();
+        }
+      }
+
+      function finish() {
+        if (cleaned || transition !== shutterTransition) return;
+        cleaned = true;
+        if (incomingAnimation) incomingAnimation.cancel();
+        if (outgoingAnimation) outgoingAnimation.cancel();
+        if (previousImage.parentNode === shutterStage) previousImage.remove();
+        incoming.classList.remove('shutter-viewer__image--incoming');
+        shutterImage = incoming;
+        shutterSwitching = false;
+        shutterViewer.classList.remove('is-switching');
+        preloadShutterNeighbours();
+      }
+
+      incoming.addEventListener('load', beginSwap, { once: true });
+      incoming.addEventListener('error', fail, { once: true });
+      incoming.src = nextSrc;
+      loadingTimer = window.setTimeout(fail, 12000);
+    }
+
+    function stepShutter(step) {
+      switchShutter(shutterIndex + step, step);
     }
 
     Array.prototype.forEach.call(shutterTiles, function (tile, index) {
@@ -458,8 +610,8 @@
       });
     });
 
-    shutterPrev.addEventListener('click', function () { showShutter(shutterIndex - 1); });
-    shutterNext.addEventListener('click', function () { showShutter(shutterIndex + 1); });
+    shutterPrev.addEventListener('click', function () { stepShutter(-1); });
+    shutterNext.addEventListener('click', function () { stepShutter(1); });
     shutterClose.addEventListener('click', function () { shutterViewer.close(); });
 
     shutterViewer.addEventListener('click', function (event) {
@@ -469,16 +621,25 @@
     shutterViewer.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        showShutter(shutterIndex - 1);
+        stepShutter(-1);
       }
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        showShutter(shutterIndex + 1);
+        stepShutter(1);
       }
     });
 
     shutterViewer.addEventListener('close', function () {
       document.documentElement.classList.remove('shutter-viewer-open');
+      shutterTransition += 1;
+      if (shutterSwitching) {
+        Array.prototype.forEach.call(
+          shutterStage.querySelectorAll('.shutter-viewer__image--incoming'),
+          function (image) { image.remove(); }
+        );
+        shutterSwitching = false;
+        shutterViewer.classList.remove('is-switching');
+      }
     });
 
     if (shutterTiles.length < 2) {
