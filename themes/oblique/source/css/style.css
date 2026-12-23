@@ -2405,9 +2405,16 @@ html.page-transition-enter .page-veil__spinner {
   padding: 13px 2px 0;
 }
 
+.shutter-frame__byline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+
 .shutter-frame__label {
   display: block;
-  margin-bottom: 5px;
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.54rem;
@@ -2415,6 +2422,16 @@ html.page-transition-enter .page-veil__spinner {
   letter-spacing: 0.15em;
   line-height: 1.4;
   text-transform: uppercase;
+}
+
+.shutter-frame__date {
+  flex: none;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.53rem;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .shutter-frame__title {
@@ -2568,6 +2585,13 @@ html.shutter-viewer-open {
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 600;
+}
+
+.shutter-viewer__date {
+  color: #9eac9e;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
 }
 
 .shutter-viewer__note {
