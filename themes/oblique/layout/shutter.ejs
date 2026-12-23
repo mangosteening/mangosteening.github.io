@@ -1,6 +1,5 @@
 <%
   var photos = page.photos || [];
-  var shutterColumns = photos.length === 4 ? 2 : 3;
 %>
 <section class="shutter-page" aria-labelledby="shutter-title">
   <header class="shutter-intro">
@@ -12,12 +11,9 @@
   </header>
 
   <% if (photos.length) { %>
-  <div class="shutter-wall<%= shutterColumns === 2 ? ' shutter-wall--two' : '' %>" data-shutter-gallery>
-    <% for (var col = 0; col < shutterColumns; col++) { %>
-    <div class="shutter-column">
-      <% photos.forEach(function (photo, index) { %>
-      <% if (index % shutterColumns !== col) return; %>
-    <figure class="shutter-frame" style="--shutter-order: <%= index %>">
+  <div class="shutter-wall" data-shutter-gallery>
+    <% photos.forEach(function (photo, index) { %>
+    <figure class="shutter-frame">
       <button class="shutter-frame__button" type="button"
               data-shutter-open
               data-shutter-index="<%= index %>"
@@ -43,9 +39,7 @@
         </span>
       </button>
     </figure>
-      <% }); %>
-    </div>
-    <% } %>
+    <% }); %>
   </div>
   <% } else { %>
   <p class="shutter-empty">这里还空着。等光来，也等你放上第一张照片。</p>
