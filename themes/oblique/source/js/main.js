@@ -522,7 +522,7 @@
       var started = false;
       var cleaned = false;
       var fromHeight = shutterViewer.getBoundingClientRect().height;
-      var swapDuration = 360;
+      var swapDuration = 240;
 
       shutterSwitching = true;
       shutterViewer.classList.add('is-switching');
@@ -626,7 +626,7 @@
                 { opacity: 1, transform: 'translateX(0) scale(1)' },
                 { opacity: 0, transform: 'translateX(' + (-shift) + 'px) scale(0.985)' }
               ],
-              { duration: 310, easing: easing, fill: 'both' }
+              { duration: 220, easing: easing, fill: 'both' }
             );
           }
           Promise.resolve(incomingAnimation.finished).catch(function () {}).then(finish);
