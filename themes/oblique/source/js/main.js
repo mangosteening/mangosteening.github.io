@@ -431,6 +431,7 @@
     var shutterCounter = shutterViewer.querySelector('[data-shutter-counter]');
     var shutterTitle = shutterViewer.querySelector('.shutter-viewer__title');
     var shutterDate = shutterViewer.querySelector('[data-shutter-date]');
+    var shutterCredit = shutterViewer.querySelector('[data-shutter-credit]');
     var shutterNote = shutterViewer.querySelector('.shutter-viewer__note');
     var shutterClose = shutterViewer.querySelector('[data-shutter-close]');
     var shutterPrev = shutterViewer.querySelector('[data-shutter-prev]');
@@ -438,6 +439,7 @@
     var shutterIndex = 0;
     var shutterSwitching = false;
     var shutterTransition = 0;
+    var shutterCancelSwitch = null;
     var shutterPreloads = Object.create(null);
     var shutterMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -450,6 +452,9 @@
       var date = tile.getAttribute('data-shutter-date') || '';
       shutterDate.textContent = date;
       shutterDate.hidden = !date;
+      var credit = tile.getAttribute('data-shutter-credit') || '';
+      shutterCredit.textContent = credit;
+      shutterCredit.hidden = !credit;
       shutterNote.textContent = tile.getAttribute('data-shutter-note') || '';
       shutterCounter.textContent = padTime(index + 1) + ' / ' + padTime(shutterTiles.length);
     }
@@ -506,33 +511,46 @@
 
       var previousIndex = shutterIndex;
       var previousImage = shutterImage;
+      var previousImageStyle = previousImage.getAttribute('style');
       var transition = ++shutterTransition;
       var incoming = document.createElement('img');
       var incomingAnimation = null;
       var outgoingAnimation = null;
+      var sizeAnimation = null;
+      var stageAnimation = null;
       var loadingTimer = 0;
       var started = false;
       var cleaned = false;
+      var fromHeight = shutterViewer.getBoundingClientRect().height;
+      var swapDuration = 360;
 
       shutterSwitching = true;
       shutterViewer.classList.add('is-switching');
+      shutterViewer.style.height = fromHeight + 'px';
       shutterIndex = nextIndex;
-      fillShutterDetails(tile, nextIndex);
-      animateShutterCaption();
 
       incoming.className = 'shutter-viewer__image shutter-viewer__image--incoming';
       incoming.setAttribute('data-shutter-image', '');
       incoming.alt = tile.getAttribute('data-shutter-alt') || '';
       incoming.decoding = 'async';
-      shutterStage.appendChild(incoming);
 
       function cleanupSwitch() {
         if (incomingAnimation) incomingAnimation.cancel();
         if (outgoingAnimation) outgoingAnimation.cancel();
+        if (sizeAnimation) sizeAnimation.cancel();
+        if (stageAnimation) stageAnimation.cancel();
         if (incoming.parentNode === shutterStage) incoming.remove();
+        if (previousImage.parentNode === shutterStage) {
+          if (previousImageStyle === null) previousImage.removeAttribute('style');
+          else previousImage.setAttribute('style', previousImageStyle);
+        }
+        shutterStage.style.height = '';
+        shutterViewer.style.height = '';
         shutterSwitching = false;
         shutterViewer.classList.remove('is-switching');
+        shutterCancelSwitch = null;
       }
+      shutterCancelSwitch = cleanupSwitch;
 
       function fail() {
         if (cleaned || transition !== shutterTransition) return;
@@ -551,16 +569,56 @@
         started = true;
         window.clearTimeout(loadingTimer);
 
+        var oldRect = previousImage.getBoundingClientRect();
+        var stageRect = shutterStage.getBoundingClientRect();
+
+        shutterStage.appendChild(incoming);
+        fillShutterDetails(tile, nextIndex);
+        animateShutterCaption();
+
+        // 测量新照片单独显示时的高度；同一段同步代码内完成，避免中间状态闪现。
+        // 旧照片随后离开网格流并固定原位置淡出，不再撑大图片区域。
+        previousImage.style.display = 'none';
+        shutterViewer.style.height = '';
+        var targetHeight = shutterViewer.getBoundingClientRect().height;
+        var targetStageHeight = shutterStage.getBoundingClientRect().height;
+        if (previousImageStyle === null) previousImage.removeAttribute('style');
+        else previousImage.setAttribute('style', previousImageStyle);
+        previousImage.style.position = 'absolute';
+        previousImage.style.left = (oldRect.left - stageRect.left) + 'px';
+        previousImage.style.top = (oldRect.top - stageRect.top) + 'px';
+        previousImage.style.width = oldRect.width + 'px';
+        previousImage.style.height = oldRect.height + 'px';
+        previousImage.style.maxWidth = 'none';
+        previousImage.style.maxHeight = 'none';
+        previousImage.style.margin = '0';
+        previousImage.style.gridArea = 'auto';
+        shutterStage.style.height = stageRect.height + 'px';
+        shutterViewer.style.height = fromHeight + 'px';
+        shutterViewer.getBoundingClientRect();
+
         var shift = direction < 0 ? -18 : 18;
         var easing = 'cubic-bezier(0.22, 0.8, 0.25, 1)';
 
         if (typeof incoming.animate === 'function') {
+          if (typeof shutterStage.animate === 'function') {
+            stageAnimation = shutterStage.animate(
+              [{ height: stageRect.height + 'px' }, { height: targetStageHeight + 'px' }],
+              { duration: swapDuration, easing: 'linear', fill: 'both' }
+            );
+          }
+          if (typeof shutterViewer.animate === 'function') {
+            sizeAnimation = shutterViewer.animate(
+              [{ height: fromHeight + 'px' }, { height: targetHeight + 'px' }],
+              { duration: swapDuration, easing: 'linear', fill: 'both' }
+            );
+          }
           incomingAnimation = incoming.animate(
             [
               { opacity: 0, transform: 'translateX(' + shift + 'px) scale(1.01)' },
               { opacity: 1, transform: 'translateX(0) scale(1)' }
             ],
-            { duration: 360, easing: easing, fill: 'both' }
+            { duration: swapDuration, easing: easing, fill: 'both' }
           );
           if (typeof previousImage.animate === 'function') {
             outgoingAnimation = previousImage.animate(
@@ -581,13 +639,18 @@
       function finish() {
         if (cleaned || transition !== shutterTransition) return;
         cleaned = true;
+        shutterStage.style.height = '';
+        shutterViewer.style.height = '';
         if (incomingAnimation) incomingAnimation.cancel();
         if (outgoingAnimation) outgoingAnimation.cancel();
+        if (sizeAnimation) sizeAnimation.cancel();
+        if (stageAnimation) stageAnimation.cancel();
         if (previousImage.parentNode === shutterStage) previousImage.remove();
         incoming.classList.remove('shutter-viewer__image--incoming');
         shutterImage = incoming;
         shutterSwitching = false;
         shutterViewer.classList.remove('is-switching');
+        shutterCancelSwitch = null;
         preloadShutterNeighbours();
       }
 
@@ -632,14 +695,7 @@
     shutterViewer.addEventListener('close', function () {
       document.documentElement.classList.remove('shutter-viewer-open');
       shutterTransition += 1;
-      if (shutterSwitching) {
-        Array.prototype.forEach.call(
-          shutterStage.querySelectorAll('.shutter-viewer__image--incoming'),
-          function (image) { image.remove(); }
-        );
-        shutterSwitching = false;
-        shutterViewer.classList.remove('is-switching');
-      }
+      if (shutterCancelSwitch) shutterCancelSwitch();
     });
 
     if (shutterTiles.length < 2) {
