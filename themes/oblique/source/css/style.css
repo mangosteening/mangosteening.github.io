@@ -2562,8 +2562,27 @@ html.shutter-viewer-open {
   place-items: center;
 }
 
+.shutter-viewer__stage::after {
+  grid-area: 1 / 1;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(238, 231, 216, 0.2);
+  border-top-color: #ee7c55;
+  border-radius: 50%;
+  pointer-events: none;
+  content: "";
+  opacity: 0;
+}
+
+.shutter-viewer.is-switching .shutter-viewer__stage::after {
+  opacity: 1;
+  animation: shutter-spin 0.8s linear infinite;
+}
+
 .shutter-viewer__image {
   display: block;
+  grid-area: 1 / 1;
   width: auto;
   max-width: 100%;
   max-height: min(67dvh, 680px);
@@ -2571,6 +2590,11 @@ html.shutter-viewer-open {
   margin: 0 auto;
   border-radius: 2px;
   object-fit: contain;
+}
+
+.shutter-viewer__image--incoming {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .shutter-viewer__caption {
@@ -2650,6 +2674,12 @@ html.shutter-viewer-open {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shutter-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
