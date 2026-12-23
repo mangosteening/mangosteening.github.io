@@ -428,6 +428,7 @@
     var shutterImage = shutterViewer.querySelector('[data-shutter-image]');
     var shutterCounter = shutterViewer.querySelector('[data-shutter-counter]');
     var shutterTitle = shutterViewer.querySelector('.shutter-viewer__title');
+    var shutterDate = shutterViewer.querySelector('[data-shutter-date]');
     var shutterNote = shutterViewer.querySelector('.shutter-viewer__note');
     var shutterClose = shutterViewer.querySelector('[data-shutter-close]');
     var shutterPrev = shutterViewer.querySelector('[data-shutter-prev]');
@@ -441,6 +442,9 @@
       shutterImage.src = tile.getAttribute('data-shutter-src');
       shutterImage.alt = tile.getAttribute('data-shutter-alt') || '';
       shutterTitle.textContent = tile.getAttribute('data-shutter-title') || '';
+      var date = tile.getAttribute('data-shutter-date') || '';
+      shutterDate.textContent = date;
+      shutterDate.hidden = !date;
       shutterNote.textContent = tile.getAttribute('data-shutter-note') || '';
       shutterCounter.textContent = padTime(shutterIndex + 1) + ' / ' + padTime(shutterTiles.length);
     }
