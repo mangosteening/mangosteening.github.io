@@ -32,4 +32,11 @@ photos:
     alt: cute cute cute
     width: 1125
     height: 1498
+  - src: https://img.mangosteening.dpdns.org/shutter/test-photo.webp
+    title: 文件上传测试
+    label: TEST
+    note: 上传测试1
+    alt: 上传测试2
+    width: 1125
+    height: 1498
 ---
