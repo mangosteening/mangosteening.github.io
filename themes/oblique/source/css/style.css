@@ -2453,6 +2453,26 @@ html.page-transition-enter .page-veil__spinner {
   line-height: 1.65;
 }
 
+.shutter-frame__credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+.shutter-frame__credit::before {
+  width: 14px;
+  height: 1px;
+  background: var(--accent);
+  content: "";
+  opacity: 0.72;
+}
+
 .shutter-frame__button:hover .shutter-frame__title {
   color: var(--accent-deep);
 }
@@ -2562,22 +2582,22 @@ html.shutter-viewer-open {
   place-items: center;
 }
 
-.shutter-viewer__stage::after {
-  grid-area: 1 / 1;
-  z-index: 2;
-  width: 22px;
-  height: 22px;
-  border: 1px solid rgba(238, 231, 216, 0.2);
-  border-top-color: #ee7c55;
-  border-radius: 50%;
-  pointer-events: none;
-  content: "";
-  opacity: 0;
+.shutter-viewer.is-switching {
+  overflow: hidden;
 }
 
-.shutter-viewer.is-switching .shutter-viewer__stage::after {
-  opacity: 1;
-  animation: shutter-spin 0.8s linear infinite;
+.shutter-viewer.is-switching > * {
+  flex-shrink: 0;
+}
+
+.shutter-viewer.is-switching .shutter-viewer__stage {
+  position: relative;
+  align-items: start;
+  overflow: hidden;
+}
+
+.shutter-viewer.is-switching .shutter-viewer__bottom {
+  margin-top: auto;
 }
 
 .shutter-viewer__image {
@@ -2622,6 +2642,27 @@ html.shutter-viewer-open {
   color: #b9c2b5;
   font-size: 0.84rem;
   line-height: 1.6;
+}
+
+.shutter-viewer__credit {
+  display: inline-flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+  margin-top: -1px;
+  color: #91a191;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.shutter-viewer__credit::before {
+  width: 15px;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  opacity: 0.6;
 }
 
 .shutter-viewer__bottom {
@@ -2674,12 +2715,6 @@ html.shutter-viewer-open {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes shutter-spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 
